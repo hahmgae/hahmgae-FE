@@ -1,12 +1,21 @@
 import { createBrowserRouter } from 'react-router';
-import HomePage from '@/pages/HomePage';
+import GeneralMapPage from '@/pages/map/GeneralMapPage';
+import DogMapPage from '@/pages/map/DogMapPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import SignupPage from '@/pages/auth/SignupPage';
 
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: <HomePage />,
+        element: <GeneralMapPage />,
+    },
+    {
+        path: '/map',
+        element: <GeneralMapPage />,
+    },
+    {
+        path: '/dog-map',
+        element: <DogMapPage />,
     },
     {
         path: '/login',
