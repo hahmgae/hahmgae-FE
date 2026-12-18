@@ -13,13 +13,17 @@ export function saveAuth(accessToken: string, expiresIn: number) {
     sessionStorage.setItem(EXPIRES_AT_KEY, String(Date.now() + expiresIn * 1000));
 }
 
+const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
+
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
+    baseURL: apiBaseURL,
     timeout: 10000,
+    headers: apiBaseURL?.includes('.ngrok-free.dev')
+        ? { 'ngrok-skip-browser-warning': 'true' }
+        : {},
 });
 
 api.interceptors.request.use((config) => {
-    // 로그인·회원가입에는 기존 토큰을 보내지 않습니다.
     const path = config.url?.split('?')[0];
     if (path === '/api/v1/auth/login' || path === '/api/v1/auth/signup') {
         return config;

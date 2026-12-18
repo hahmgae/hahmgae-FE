@@ -9,16 +9,29 @@ import styles from './map.module.css';
 type WalkResultProps = {
     seconds: number;
     dogName: string;
+    distanceM: number;
+    speed: number;
+    busy: boolean;
+    onSave: (name: string, shared: boolean) => Promise<boolean>;
     onHome: () => void;
     onNotice: (message: string) => void;
 };
 
-export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkResultProps) {
+export default function WalkResult({
+    seconds,
+    dogName,
+    distanceM,
+    speed,
+    busy,
+    onSave,
+    onHome,
+    onNotice,
+}: WalkResultProps) {
     const [courseName, setCourseName] = useState('');
     const [shared, setShared] = useState(true);
     const hasName = Boolean(courseName.trim());
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (!hasName) {
@@ -26,7 +39,9 @@ export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkR
             return;
         }
 
-        onHome();
+        if (await onSave(courseName, shared)) {
+            onHome();
+        }
     }
 
     return (
@@ -54,6 +69,8 @@ export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkR
                         hideLabel
                         name="courseName"
                         required
+                        maxLength={150}
+                        disabled={busy}
                         placeholder="오늘의 발자국에 이름을 붙여주세요"
                         className={styles.nameInput}
                         value={courseName}
@@ -67,7 +84,7 @@ export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkR
                         }}
                     />
 
-                    <WalkStats seconds={seconds} speed={4.6} compact />
+                    <WalkStats seconds={seconds} speed={speed} distanceM={distanceM} compact />
                 </section>
 
                 <label className={styles.shareChoice}>
@@ -77,6 +94,7 @@ export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkR
                         className={styles.hiddenInput}
                         type="checkbox"
                         name="shared"
+                        disabled={busy}
                         checked={shared}
                         onChange={(event) => {
                             setShared(event.target.checked);
@@ -91,7 +109,7 @@ export default function WalkResult({ seconds, dogName, onHome, onNotice }: WalkR
                 </label>
 
                 <div className={styles.resultAction}>
-                    <Button type="submit" disabled={!hasName}>
+                    <Button type="submit" disabled={!hasName} loading={busy}>
                         홈으로 이동하기
                     </Button>
                 </div>

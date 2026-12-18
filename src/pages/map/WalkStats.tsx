@@ -3,10 +3,11 @@ import styles from './map.module.css';
 type WalkStatsProps = {
     seconds: number;
     speed: number;
+    distanceM: number;
     compact?: boolean;
 };
 
-export default function WalkStats({ seconds, speed, compact = false }: WalkStatsProps) {
+export default function WalkStats({ seconds, speed, distanceM, compact = false }: WalkStatsProps) {
     const time = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
         .map((value) => String(value).padStart(2, '0'))
         .join(':');
@@ -21,7 +22,7 @@ export default function WalkStats({ seconds, speed, compact = false }: WalkStats
             <div>
                 <dt>이동 거리</dt>
                 <dd>
-                    2.14 <span>km</span>
+                    {(distanceM / 1000).toFixed(2)} <span>km</span>
                 </dd>
             </div>
 
