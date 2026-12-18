@@ -1,8 +1,11 @@
 import { createBrowserRouter } from 'react-router';
+import MainLayout from '@/components/layout/MainLayout';
 import GeneralMapPage from '@/pages/map/GeneralMapPage';
 import DogMapPage from '@/pages/map/DogMapPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import SignupPage from '@/pages/auth/SignupPage';
+import PopularPage from '@/pages/popular/PopularPage';
+import MyPage from '@/pages/mypage/MyPage';
 
 export const router = createBrowserRouter([
     {
@@ -24,5 +27,18 @@ export const router = createBrowserRouter([
     {
         path: '/signup',
         element: <SignupPage />,
+    },
+    {
+        element: <MainLayout />,
+        children: [
+            {
+                path: '/popular',
+                element: <PopularPage />,
+            },
+            {
+                path: '/mypage',
+                element: <MyPage />,
+            },
+        ],
     },
 ]);
