@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import BottomSheet from '@/components/common/BottomSheet';
 import Button from '@/components/common/Button';
 import ConfirmModal from '@/components/common/ConfirmModal';
@@ -12,13 +13,22 @@ import { mapAssets } from './mapAssets';
 import styles from './map.module.css';
 
 type Props = {
-    mode: 'normal' | 'dog';
+    mode: 'normal' | 'dog' | 'course';
     courseId?: string;
     session: ReturnType<typeof useWalkSession>;
+    endTitle?: string;
+    completeView?: ReactNode;
     onHome: () => void;
 };
 
-export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
+export default function WalkFlow({
+    mode,
+    courseId,
+    session,
+    endTitle = '오늘의 산책을 마칠까요?',
+    completeView,
+    onHome,
+}: Props) {
     const { walk, points, busy, action, save, onNotice } = session;
 
     const [clock, setClock] = useState<{
@@ -58,16 +68,18 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
     return (
         <div className={styles.mapShell}>
             {walk.status === 'COMPLETED' ? (
-                <WalkResult
-                    seconds={seconds}
-                    dogName={walk.dogName}
-                    distanceM={walk.distanceM}
-                    speed={(walk.avgSpeedMps ?? 0) * 3.6}
-                    busy={busy}
-                    onSave={save}
-                    onHome={onHome}
-                    onNotice={onNotice}
-                />
+                (completeView ?? (
+                    <WalkResult
+                        seconds={seconds}
+                        dogName={walk.dogName}
+                        distanceM={walk.distanceM}
+                        speed={(walk.avgSpeedMps ?? 0) * 3.6}
+                        busy={busy}
+                        onSave={save}
+                        onHome={onHome}
+                        onNotice={onNotice}
+                    />
+                ))
             ) : (
                 <main className="content" inert={dialogOpen}>
                     <section className={styles.mapPage} aria-label="산책 진행">
@@ -83,12 +95,17 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
                             }}
                         />
 
-                        <MapTypeToggle mode={mode} disabled />
+                        {mode !== 'course' && <MapTypeToggle mode={mode} disabled />}
 
                         <BottomSheet className={styles.walkSheet} aria-label="산책 정보">
                             <WalkStats
                                 seconds={seconds}
-                                distanceM={walk.distanceM}
+                                distanceM={
+                                    mode === 'course'
+                                        ? (walk.progress?.remainingDistanceM ?? walk.distanceM)
+                                        : walk.distanceM
+                                }
+                                distanceLabel={mode === 'course' ? '남은 거리' : '이동 거리'}
                                 speed={walk.currentSpeedMps * 3.6}
                             />
 
@@ -121,7 +138,7 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
 
             <ConfirmModal
                 isOpen={dialogOpen}
-                title="오늘의 산책을 마칠까요?"
+                title={endTitle}
                 isBusy={busy}
                 onCancel={() => {
                     void action('end-cancel');
