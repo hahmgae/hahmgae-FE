@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router';
 import { courseApi } from '@/apis/course';
@@ -24,6 +24,7 @@ import WalkTypeTag from './WalkTypeTag';
 type Stage = 'detail' | 'moving';
 
 const START_POINT_INTERVAL_MS = 5000;
+const SHEET_RADIUS_PX = 25;
 
 export default function CourseDetailPage() {
     const { courseId = '' } = useParams();
@@ -32,6 +33,17 @@ export default function CourseDetailPage() {
     const walkTypes = useWalkTypes();
     const { toggleLike, pendingCourseId } = useCourseLike(showToast);
     const [stage, setStage] = useState<Stage>('detail');
+    const [sheetHeight, setSheetHeight] = useState(0);
+
+    const sheetRef = useCallback((element: HTMLElement | null) => {
+        if (!element) return;
+
+        const observer = new ResizeObserver(() => setSheetHeight(element.offsetHeight));
+
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, []);
 
     const session = useWalkSession({
         mode: 'course',
@@ -153,7 +165,7 @@ export default function CourseDetailPage() {
 
         if (isArrived) {
             return (
-                <BottomSheet aria-label="코스 시작점 도착">
+                <BottomSheet ref={sheetRef} aria-label="코스 시작점 도착">
                     <div className="mt-6 flex items-center gap-3 px-2">
                         <span className="text-[28px] leading-none" aria-hidden="true">
                             🎉
@@ -186,7 +198,7 @@ export default function CourseDetailPage() {
 
         if (stage === 'moving') {
             return (
-                <BottomSheet aria-label="시작점으로 이동 중">
+                <BottomSheet ref={sheetRef} aria-label="시작점으로 이동 중">
                     <div className="mt-6 flex items-center gap-3 px-2">
                         <span className="flex size-9 items-center justify-center rounded-lg bg-(--primary-light) text-(--primary)">
                             <NavigationIcon />
@@ -219,7 +231,7 @@ export default function CourseDetailPage() {
         }
 
         return (
-            <BottomSheet aria-label="코스 정보">
+            <BottomSheet ref={sheetRef} aria-label="코스 정보">
                 <div className="mt-4 flex items-center justify-between border-b border-(--border) px-1 pb-3">
                     <div className="flex items-center gap-3">
                         <img className="size-9" src={profileImage} alt="" />
@@ -286,7 +298,10 @@ export default function CourseDetailPage() {
                     <NaverMap
                         courseId={courseId}
                         onError={showToast}
-                        style={{ position: 'absolute', inset: '0 0 260px' }}
+                        style={{
+                            position: 'absolute',
+                            inset: `0 0 ${Math.max(sheetHeight - SHEET_RADIUS_PX, 0)}px`,
+                        }}
                     />
 
                     <IconButton

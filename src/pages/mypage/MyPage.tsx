@@ -46,58 +46,56 @@ export default function MyPage() {
 
     return (
         <section
-            className="relative min-h-full overflow-hidden bg-(--background) px-5 pb-8"
+            className="relative min-h-full overflow-hidden bg-(--background) px-5 pb-10"
             aria-labelledby="mypage-title"
         >
             <div
-                className="pointer-events-none absolute -top-[300px] left-1/2 h-[540px] w-[640px] -translate-x-1/2 rounded-[50%] bg-(--primary-light)"
+                className="pointer-events-none absolute -top-[294px] left-1/2 h-[520px] w-[760px] -translate-x-1/2 rounded-[50%] bg-linear-to-b from-[#f3faf5] to-(--primary-light)"
                 aria-hidden="true"
             />
 
             <h1
                 id="mypage-title"
-                className="relative m-0 pt-[50px] text-base leading-[19px] font-semibold text-(--black)"
+                className="relative m-0 pt-[50px] pl-1 text-lg leading-[22px] font-semibold text-(--black)"
             >
                 마이페이지
             </h1>
 
             <button
                 type="button"
-                className="relative mt-5 flex h-16 w-full items-center gap-3 rounded-[15px] border border-(--border) bg-(--white) px-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) active:shadow-[inset_0_2px_10px_rgb(0_0_0/8%)] disabled:cursor-default"
+                className="relative mt-7 flex h-[84px] w-full items-center gap-[18px] rounded-[15px] border border-[rgb(217_217_217/50%)] bg-[rgb(255_255_255/70%)] pr-6 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) active:shadow-[inset_0_2px_10px_rgb(0_0_0/8%)] disabled:cursor-default"
                 disabled={!dog}
                 onClick={() => navigate('/mypage/dog')}
             >
-                <img className="size-10 shrink-0" src={profileImage} alt="" />
+                <img className="size-[54px] shrink-0" src={profileImage} alt="" />
 
                 <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base leading-[19px] font-semibold text-(--text-primary)">
+                    <span className="block truncate text-lg leading-[22px] font-semibold text-(--text-primary)">
                         {dog?.name ?? ''}
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-[13px] text-(--text-caption)">
+                    <span className="mt-1.5 block text-[13px] leading-4 text-(--text-caption)">
                         {dog ? getDogSizeLabel(dog.size) : ''}
                     </span>
                 </span>
 
-                <ChevronIcon direction="right" className="size-4 text-(--text-secondary)" />
+                <ChevronIcon direction="right" className="size-5 text-(--text-secondary)" />
                 <span className="sr-only">반려견 정보 수정</span>
             </button>
 
-            <h2 className="relative m-0 mt-[52px] text-sm leading-[17px] font-semibold text-(--black)">
+            <h2 className="relative m-0 mt-[46px] text-base leading-[19px] font-medium text-(--black)">
                 산책 기록
             </h2>
 
-            <dl className="relative m-0 mt-3 grid grid-cols-3 gap-2">
+            <dl className="relative m-0 mt-[18px] grid grid-cols-3 gap-2.5">
                 {WALK_STATS.map(({ label, unit }) => (
                     <div
                         key={label}
-                        className="flex h-[58px] flex-col items-center justify-center rounded-[10px] border border-(--border) bg-(--white)"
+                        className="flex h-[70px] flex-col items-center justify-center rounded-xl border border-(--border) bg-(--white)"
                     >
-                        <dt className="text-[11px] leading-[13px] text-(--text-secondary)">
-                            {label}
-                        </dt>
-                        <dd className="m-0 mt-1 text-lg leading-[22px] font-semibold text-(--text-primary)">
+                        <dt className="text-[13px] leading-4 text-(--text-secondary)">{label}</dt>
+                        <dd className="m-0 mt-1.5 text-[22px] leading-[26px] font-semibold text-(--text-primary)">
                             -
-                            <span className="ml-1 text-[9px] font-normal text-(--text-caption)">
+                            <span className="ml-1.5 text-[11px] font-normal text-(--text-caption)">
                                 {unit}
                             </span>
                         </dd>
@@ -106,45 +104,45 @@ export default function MyPage() {
             </dl>
 
             <section
-                className="relative mt-8 rounded-[15px] bg-(--primary-light) p-3"
+                className="relative mt-[46px] rounded-[15px] bg-(--primary-light) px-3 pt-4 pb-4"
                 aria-labelledby="liked-courses-title"
             >
                 <h2
                     id="liked-courses-title"
-                    className="m-0 px-1 py-1 text-sm leading-[17px] font-semibold text-(--black)"
+                    className="m-0 pl-1 text-base leading-[19px] font-medium text-(--black)"
                 >
                     내가 좋아한 발자국길
                 </h2>
 
                 {likedCoursesQuery.isSuccess && likedCourses.length === 0 ? (
-                    <p className="m-0 mt-3 rounded-[10px] border border-(--border) bg-(--white) px-3 py-2.5 text-[11px] leading-[13px] text-(--text-placeholder)">
+                    <p className="m-0 mt-4 flex h-[46px] items-center rounded-xl border border-(--border) bg-(--white) px-4 text-[13px] leading-4 text-(--text-placeholder)">
                         아직 저장된 발자국길이 없어요.
                     </p>
                 ) : (
-                    <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+                    <ul className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0">
                         {likedCourses.map((course) => (
                             <li key={course.courseId}>
                                 <button
                                     type="button"
-                                    className="flex w-full items-center gap-3 rounded-[12px] border border-(--border) bg-(--white) px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) active:shadow-[inset_0_2px_10px_rgb(0_0_0/8%)]"
+                                    className="flex h-20 w-full items-center gap-4 rounded-xl border border-(--border) bg-(--white) pr-5 pl-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) active:shadow-[inset_0_2px_10px_rgb(0_0_0/8%)]"
                                     onClick={() => navigate(`/popular/${course.courseId}`)}
                                 >
-                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--primary-light) text-(--primary)">
-                                        <RouteIcon className="size-4" />
+                                    <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-(--primary-light) text-(--sniff)">
+                                        <RouteIcon className="size-7 stroke-[1.4]" />
                                     </span>
 
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-[9px] leading-[11px] text-(--text-caption)">
+                                        <span className="block text-[11px] leading-[13px] text-(--text-caption)">
                                             {course.authorName}네 산책
                                         </span>
-                                        <span className="mt-0.5 block truncate text-[13px] leading-4 font-medium text-(--text-primary)">
+                                        <span className="mt-1.5 block truncate text-[15px] leading-[18px] font-medium text-(--text-primary)">
                                             {course.name}
                                         </span>
                                     </span>
 
                                     <ChevronIcon
                                         direction="right"
-                                        className="size-4 text-(--text-secondary)"
+                                        className="size-5 text-(--text-secondary)"
                                     />
                                 </button>
                             </li>
