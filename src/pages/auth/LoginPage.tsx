@@ -9,7 +9,6 @@ import useToast from '@/hooks/useToast';
 import logo from '../../../assets/image/login_signup/함개 글씨 로고.svg';
 import ownerImage from '../../../assets/image/login_signup/견주 그림.svg';
 import dogImage from '../../../assets/image/login_signup/강아지 그림.svg';
-import styles from './auth.module.css';
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -55,12 +54,21 @@ export default function LoginPage() {
 
     return (
         <main className="content">
-            <section className={styles.loginPage} aria-label="로그인">
-                <div className={styles.loginContent}>
-                    <img className={styles.logo} src={logo} alt="함개" width={130} height={62} />
+            <section
+                className="relative min-h-full overflow-hidden bg-(--background) px-(--page-padding) pt-[clamp(40px,calc(var(--app-height)_-_629px),245px)] pb-[248px]"
+                aria-label="로그인"
+            >
+                <div className="relative z-1 w-full">
+                    <img
+                        className="mx-auto mb-[42px] block h-[62px] w-[130px] object-contain"
+                        src={logo}
+                        alt="함개"
+                        width={130}
+                        height={62}
+                    />
 
                     <form noValidate onSubmit={handleSubmit}>
-                        <div className={styles.loginFields}>
+                        <div className="flex flex-col gap-3.5">
                             <TextField
                                 ref={userIdRef}
                                 label="아이디"
@@ -97,14 +105,14 @@ export default function LoginPage() {
                             />
                         </div>
 
-                        <div className={styles.loginSubmit}>
+                        <div className="mt-[42px] flex">
                             <Button type="submit" loading={isSubmitting}>
                                 {isSubmitting ? '로그인 중...' : '로그인'}
                             </Button>
                         </div>
                     </form>
 
-                    <div className={styles.signupLink}>
+                    <div className="mt-3.5 flex">
                         <Button
                             variant="link"
                             disabled={isSubmitting}
@@ -115,9 +123,17 @@ export default function LoginPage() {
                     </div>
                 </div>
 
-                <div className={styles.illustrations} aria-hidden="true">
-                    <img className={styles.ownerImage} src={ownerImage} alt="" />
-                    <img className={styles.dogImage} src={dogImage} alt="" />
+                <div className="pointer-events-none absolute inset-0 opacity-60" aria-hidden="true">
+                    <img
+                        className="absolute -right-5 bottom-0 size-[190px] object-contain"
+                        src={ownerImage}
+                        alt=""
+                    />
+                    <img
+                        className="absolute right-[calc(50%-56px)] -bottom-[13px] size-[130px] object-contain"
+                        src={dogImage}
+                        alt=""
+                    />
                 </div>
             </section>
 

@@ -5,7 +5,6 @@ import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
 import MapTypeToggle from './MapTypeToggle';
 import WalkFlow from './WalkFlow';
-import styles from './map.module.css';
 
 export default function GeneralMapPage() {
     const { toast, showToast, hideToast } = useToast();
@@ -26,12 +25,15 @@ export default function GeneralMapPage() {
     }
 
     return (
-        <div className={styles.mapShell}>
+        <div className="relative isolate flex min-h-0 min-w-0 flex-1 overflow-hidden">
             <main className="content">
-                <section className={styles.mapPage} aria-label="일반지도">
+                <section
+                    className="relative h-full min-h-[640px] overflow-hidden bg-(--gray-100)"
+                    aria-label="일반지도"
+                >
                     <MapTypeToggle mode="normal" />
 
-                    <div className={styles.startAction}>
+                    <div className="absolute right-5 bottom-[133px] left-5">
                         <Button
                             loading={session.busy}
                             onClick={() => {

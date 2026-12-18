@@ -4,7 +4,6 @@ import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import WalkStats from './WalkStats';
 import { mapAssets } from './mapAssets';
-import styles from './map.module.css';
 
 type WalkResultProps = {
     seconds: number;
@@ -47,23 +46,36 @@ export default function WalkResult({
     return (
         <main className="content">
             <form
-                className={styles.resultPage}
+                className="flex min-h-full flex-col bg-(--background) px-5 pb-[45px]"
                 noValidate
                 onSubmit={handleSubmit}
                 aria-labelledby="walk-result-title"
             >
-                <header className={styles.resultHeader}>
-                    <img className={styles.footprint} src={mapAssets.footprint} alt="" />
+                <header className="relative mb-[47px] shrink-0 pt-[135px]">
+                    <img
+                        className="pointer-events-none absolute top-[26px] left-[13px] h-auto w-[189px]"
+                        src={mapAssets.footprint}
+                        alt=""
+                    />
 
-                    <h1 id="walk-result-title" className={styles.resultTitle}>
+                    <h1
+                        id="walk-result-title"
+                        className="relative m-0 text-center text-2xl leading-[29px] font-semibold"
+                    >
                         {dogName}와 함께
                         <br />또 하나의 발자국을 남겼어요.
                     </h1>
                 </header>
 
-                <div className={styles.routePreview} aria-label="산책 경로 표시 영역" />
+                <div
+                    className="h-[223px] shrink-0 rounded-[15px] bg-(--gray-200)"
+                    aria-label="산책 경로 표시 영역"
+                />
 
-                <section className={styles.resultCard} aria-label="산책 결과">
+                <section
+                    className="mt-[21px] rounded-[15px] border border-[rgb(110_110_110/20%)] bg-[rgb(255_255_255/70%)]"
+                    aria-label="산책 결과"
+                >
                     <TextField
                         label="발자국 이름"
                         hideLabel
@@ -72,7 +84,7 @@ export default function WalkResult({
                         maxLength={150}
                         disabled={busy}
                         placeholder="오늘의 발자국에 이름을 붙여주세요"
-                        className={styles.nameInput}
+                        variant="result"
                         value={courseName}
                         onChange={(event) => {
                             setCourseName(event.target.value);
@@ -87,11 +99,11 @@ export default function WalkResult({
                     <WalkStats seconds={seconds} speed={speed} distanceM={distanceM} compact />
                 </section>
 
-                <label className={styles.shareChoice}>
+                <label className="relative mt-[21px] flex cursor-pointer items-center justify-between gap-3 px-3.5 text-sm leading-[17px] font-medium text-(--text-caption)">
                     <span>다른 보호자에게 코스 공유하기</span>
 
                     <input
-                        className={styles.hiddenInput}
+                        className="peer sr-only"
                         type="checkbox"
                         name="shared"
                         disabled={busy}
@@ -102,13 +114,14 @@ export default function WalkResult({
                     />
 
                     <img
+                        className="size-[17px] shrink-0 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--primary)"
                         src={shared ? mapAssets.checked : mapAssets.unchecked}
                         alt=""
                         aria-hidden="true"
                     />
                 </label>
 
-                <div className={styles.resultAction}>
+                <div className="mt-auto pt-12">
                     <Button type="submit" disabled={!hasName} loading={busy}>
                         홈으로 이동하기
                     </Button>
