@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
+import BottomSheet from '@/components/common/BottomSheet';
 import Button from '@/components/common/Button';
+import ConfirmModal from '@/components/common/ConfirmModal';
 import IconButton from '@/components/common/IconButton';
 import type useWalkSession from '@/hooks/useWalkSession';
 import NaverMap from './NaverMap';
@@ -28,7 +29,6 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
         seconds: 0,
     });
 
-    const dialogRef = useRef<HTMLElement>(null);
     const dialogOpen = walk?.status === 'END_CONFIRM';
 
     useEffect(() => {
@@ -47,48 +47,6 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
             window.clearInterval(timer);
         };
     }, [walk]);
-
-    useEffect(() => {
-        if (!dialogOpen) return;
-
-        const previous = document.activeElement;
-
-        dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-
-        return () => {
-            if (previous instanceof HTMLElement && previous.isConnected) {
-                previous.focus();
-            }
-        };
-    }, [dialogOpen]);
-
-    function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-        if (event.key === 'Escape' && !busy) {
-            event.preventDefault();
-            void action('end-cancel');
-        }
-
-        if (event.key !== 'Tab') return;
-
-        const buttons =
-            dialogRef.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
-
-        if (!buttons?.length) {
-            event.preventDefault();
-            return;
-        }
-
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
-    }
 
     if (!walk) return null;
 
@@ -127,9 +85,7 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
 
                         <MapTypeToggle mode={mode} disabled />
 
-                        <section className={styles.walkSheet} aria-label="산책 정보">
-                            <div className={styles.sheetHandle} aria-hidden="true" />
-
+                        <BottomSheet className={styles.walkSheet} aria-label="산책 정보">
                             <WalkStats
                                 seconds={seconds}
                                 distanceM={walk.distanceM}
@@ -158,50 +114,22 @@ export default function WalkFlow({ mode, courseId, session, onHome }: Props) {
                                     }}
                                 />
                             </div>
-                        </section>
+                        </BottomSheet>
                     </section>
                 </main>
             )}
 
-            {dialogOpen && (
-                <div className={styles.modalOverlay}>
-                    <section
-                        ref={dialogRef}
-                        className={styles.endDialog}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="walk-end-title"
-                        tabIndex={-1}
-                        onKeyDown={handleKeyDown}
-                    >
-                        <h2 id="walk-end-title">오늘의 산책을 마칠까요?</h2>
-
-                        <div className={styles.dialogActions}>
-                            <Button
-                                fullWidth={false}
-                                className={styles.continueButton}
-                                disabled={busy}
-                                onClick={() => {
-                                    void action('end-cancel');
-                                }}
-                            >
-                                계속하기
-                            </Button>
-
-                            <Button
-                                fullWidth={false}
-                                className={styles.finishButton}
-                                disabled={busy}
-                                onClick={() => {
-                                    void action('complete');
-                                }}
-                            >
-                                그만하기
-                            </Button>
-                        </div>
-                    </section>
-                </div>
-            )}
+            <ConfirmModal
+                isOpen={dialogOpen}
+                title="오늘의 산책을 마칠까요?"
+                isBusy={busy}
+                onCancel={() => {
+                    void action('end-cancel');
+                }}
+                onConfirm={() => {
+                    void action('complete');
+                }}
+            />
         </div>
     );
 }
