@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { getAuthErrorMessage, login } from '@/apis/auth';
 import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import Toast from '@/components/common/Toast';
@@ -14,12 +15,16 @@ export default function LoginPage() {
     const navigate = useNavigate();
     const [userId, setUserId] = useState('');
     const [password, setPassword] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const submittingRef = useRef(false);
     const userIdRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const { toast, showToast, hideToast } = useToast();
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+
+        if (submittingRef.current) return;
 
         if (!userId.trim()) {
             showToast('아이디를 입력해 주세요.');
@@ -33,8 +38,19 @@ export default function LoginPage() {
             return;
         }
 
+        submittingRef.current = true;
+        setIsSubmitting(true);
         hideToast();
-        navigate('/', { replace: true });
+
+        try {
+            await login(userId.trim(), password);
+            navigate('/', { replace: true });
+        } catch (error) {
+            showToast(getAuthErrorMessage(error, 'login'));
+        } finally {
+            submittingRef.current = false;
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -55,6 +71,7 @@ export default function LoginPage() {
                                 autoComplete="username"
                                 autoCapitalize="none"
                                 spellCheck={false}
+                                disabled={isSubmitting}
                                 value={userId}
                                 onChange={(event) => {
                                     setUserId(event.target.value);
@@ -71,6 +88,7 @@ export default function LoginPage() {
                                 type="password"
                                 placeholder="비밀번호"
                                 autoComplete="current-password"
+                                disabled={isSubmitting}
                                 value={password}
                                 onChange={(event) => {
                                     setPassword(event.target.value);
@@ -80,12 +98,18 @@ export default function LoginPage() {
                         </div>
 
                         <div className={styles.loginSubmit}>
-                            <Button type="submit">로그인</Button>
+                            <Button type="submit" loading={isSubmitting}>
+                                {isSubmitting ? '로그인 중...' : '로그인'}
+                            </Button>
                         </div>
                     </form>
 
                     <div className={styles.signupLink}>
-                        <Button variant="link" onClick={() => navigate('/signup')}>
+                        <Button
+                            variant="link"
+                            disabled={isSubmitting}
+                            onClick={() => navigate('/signup')}
+                        >
                             회원가입
                         </Button>
                     </div>
@@ -93,7 +117,6 @@ export default function LoginPage() {
 
                 <div className={styles.illustrations} aria-hidden="true">
                     <img className={styles.ownerImage} src={ownerImage} alt="" />
-
                     <img className={styles.dogImage} src={dogImage} alt="" />
                 </div>
             </section>
