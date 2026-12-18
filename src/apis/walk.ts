@@ -23,12 +23,20 @@ export type WalkState = {
     currentSpeedMps: number;
 };
 
+export type WalkProgress = {
+    followedCourseId: string;
+    remainingDistanceM: number;
+    matchStatus: 'ON_ROUTE' | 'OFF_ROUTE';
+    progressPercent: number;
+};
+
 export type WalkData = WalkState & {
     dogName: string;
     distanceM: number;
     startedAt?: string;
     avgSpeedMps?: number;
     points?: RoutePoint[];
+    progress?: WalkProgress | null;
 };
 
 export type Course = {
@@ -56,7 +64,11 @@ type Envelope<T> = {
     data: T | null;
 };
 
-async function request<T>(method: 'GET' | 'POST' | 'PUT', url: string, data?: unknown): Promise<T> {
+export async function request<T>(
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    url: string,
+    data?: unknown,
+): Promise<T> {
     if (!import.meta.env.VITE_API_BASE_URL?.trim()) {
         throw new Error('API 서버 주소가 설정되지 않았습니다.');
     }
@@ -72,6 +84,63 @@ async function request<T>(method: 'GET' | 'POST' | 'PUT', url: string, data?: un
     }
 
     return response.data.data;
+}
+
+type Coordinate = {
+    latitude: number;
+    longitude: number;
+};
+
+const FAKE_ROUTE_SPEED_MPS = 5;
+const METERS_PER_DEGREE = 111320;
+
+let fakeRoute: Coordinate[] | null = null;
+let fakeRouteStartedAt: number | null = null;
+
+export const isFakeGps = import.meta.env.DEV && import.meta.env.VITE_FAKE_GPS === 'true';
+
+export function setFakeRoute(points: RoutePoint[] | null) {
+    fakeRoute = points?.length
+        ? points.map(({ latitude, longitude }) => ({ latitude, longitude }))
+        : null;
+    fakeRouteStartedAt = null;
+}
+
+function distanceMeters(from: Coordinate, to: Coordinate) {
+    const latitudeMeters = (to.latitude - from.latitude) * METERS_PER_DEGREE;
+    const longitudeMeters =
+        (to.longitude - from.longitude) *
+        METERS_PER_DEGREE *
+        Math.cos((from.latitude * Math.PI) / 180);
+
+    return Math.hypot(latitudeMeters, longitudeMeters);
+}
+
+function fakeRoutePosition(route: Coordinate[], timestamp: number): Coordinate {
+    if (fakeRouteStartedAt === null) {
+        return route[0];
+    }
+
+    let remainingMeters = ((timestamp - fakeRouteStartedAt) / 1000) * FAKE_ROUTE_SPEED_MPS;
+
+    for (let index = 1; index < route.length; index += 1) {
+        const from = route[index - 1];
+        const to = route[index];
+        const segmentMeters = distanceMeters(from, to);
+
+        if (remainingMeters <= segmentMeters) {
+            const ratio = segmentMeters === 0 ? 0 : remainingMeters / segmentMeters;
+
+            return {
+                latitude: from.latitude + (to.latitude - from.latitude) * ratio,
+                longitude: from.longitude + (to.longitude - from.longitude) * ratio,
+            };
+        }
+
+        remainingMeters -= segmentMeters;
+    }
+
+    return route[route.length - 1];
 }
 
 export const walkApi = {
@@ -103,12 +172,21 @@ export const walkApi = {
             points: RoutePoint[];
         }>('GET', `/api/v1/courses/${encodeURIComponent(courseId)}/route`),
 
-    start: (payload: {
+    start: async (payload: {
         dogId: string;
-        mode: 'GENERAL' | 'DOG_MAP';
+        mode: 'GENERAL' | 'DOG_MAP' | 'COURSE_GUIDED';
         walkTypeId?: string;
         followedCourseId?: string;
-    }) => request<WalkData>('POST', '/api/v1/walks', payload),
+        position?: { latitude: number; longitude: number };
+    }) => {
+        const response = await request<WalkData>('POST', '/api/v1/walks', payload);
+
+        if (payload.mode === 'COURSE_GUIDED' && fakeRoute) {
+            fakeRouteStartedAt = Date.now();
+        }
+
+        return response;
+    },
 
     detail: (walkId: string) =>
         request<WalkData>('GET', `/api/v1/walks/${encodeURIComponent(walkId)}`),
@@ -119,6 +197,7 @@ export const walkApi = {
                 distanceM: number;
                 acceptedCount: number;
                 duplicateCount: number;
+                progress?: WalkProgress | null;
             }
         >('POST', `/api/v1/walks/${encodeURIComponent(walkId)}/points`, { points }),
 
@@ -176,16 +255,17 @@ function createFakePosition(): GeolocationPosition {
     }
 
     const elapsedSeconds = (timestamp - fakeStartedAt) / 1000;
+    const routePosition = fakeRoute ? fakeRoutePosition(fakeRoute, timestamp) : null;
 
     // 초당 약 1.1m 이동: 5초마다 약 5.5m
     const values = {
-        latitude: 37.5665 + elapsedSeconds * 0.00001,
-        longitude: 126.978,
+        latitude: routePosition?.latitude ?? 37.5665 + elapsedSeconds * 0.00001,
+        longitude: routePosition?.longitude ?? 126.978,
         accuracy: 5,
         altitude: null,
         altitudeAccuracy: null,
         heading: 0,
-        speed: 1.1,
+        speed: routePosition ? FAKE_ROUTE_SPEED_MPS : 1.1,
     };
 
     const coords = {
@@ -204,7 +284,7 @@ function createFakePosition(): GeolocationPosition {
 }
 
 export function currentPosition(): Promise<GeolocationPosition> {
-    if (import.meta.env.DEV && import.meta.env.VITE_FAKE_GPS === 'true') {
+    if (isFakeGps) {
         return Promise.resolve(createFakePosition());
     }
 
