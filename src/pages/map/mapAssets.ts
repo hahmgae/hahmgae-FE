@@ -1,5 +1,5 @@
 import walkingMap from '../../../assets/image/map/일반지도_산책지도.svg';
-import loading from '../../../assets/image/map/일반지도_로딩.svg';
+import loading from '../../../assets/image/map/map-loading.svg';
 import normalLabel from '../../../assets/image/map/일반지도_variant.svg';
 import dogLabel from '../../../assets/image/map/멍지도_default.svg';
 import pause from '../../../assets/image/map/정지버튼.svg';

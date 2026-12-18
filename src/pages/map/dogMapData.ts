@@ -1,5 +1,5 @@
-import lightMap from '../../../assets/image/map/멍지도_사뿐길.svg';
-import comfortMap from '../../../assets/image/map/멍지도_든든길_발자국길.svg';
+import lightMap from '../../../assets/image/map/dog-map-easy.svg';
+import comfortMap from '../../../assets/image/map/dog-map-comfort.svg';
 import sniffIcon from '../../../assets/image/map/킁킁길_기본 아이콘.svg';
 import sniffTime from '../../../assets/image/map/킁킁길_시간.svg';
 import sniffDistance from '../../../assets/image/map/킁킁길_거리.svg';
