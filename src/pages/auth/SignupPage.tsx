@@ -10,7 +10,6 @@ import useToast from '@/hooks/useToast';
 import dogProfile from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
 import radioDefault from '../../../assets/image/login_signup/로그인_circle default.svg';
 import radioSelected from '../../../assets/image/login_signup/로그인_circle_varient.svg';
-import styles from './auth.module.css';
 
 const accountFields = [
     {
@@ -141,9 +140,15 @@ export default function SignupPage() {
 
     return (
         <main ref={pageRef} className="content">
-            <section className={styles.signupPage} aria-labelledby="signup-title">
-                <header className={styles.header}>
-                    <h1 id="signup-title" className={styles.title}>
+            <section
+                className="flex min-h-full flex-col bg-(--background) pb-[45px]"
+                aria-labelledby="signup-title"
+            >
+                <header className="border-b border-(--background) px-10 pt-[50px] pb-7">
+                    <h1
+                        id="signup-title"
+                        className="m-0 text-xl leading-6 font-semibold text-(--black)"
+                    >
                         {step === 'account' ? (
                             <>
                                 함개에서 사용할
@@ -162,14 +167,12 @@ export default function SignupPage() {
 
                 <form
                     key={step}
-                    className={[styles.signupForm, step === 'dog' ? styles.dogForm : '']
-                        .filter(Boolean)
-                        .join(' ')}
+                    className={`flex flex-1 flex-col px-(--page-padding) ${step === 'dog' ? 'pt-10' : 'pt-[23px]'}`}
                     noValidate
                     onSubmit={handleSubmit}
                 >
                     {step === 'account' ? (
-                        <div className={styles.accountFields}>
+                        <div className="flex flex-col gap-5">
                             {accountFields.map((field) => (
                                 <TextField
                                     key={field.name}
@@ -194,14 +197,14 @@ export default function SignupPage() {
                     ) : (
                         <>
                             <img
-                                className={styles.dogProfile}
+                                className="mb-10 block size-[115px] self-center object-contain"
                                 src={dogProfile}
                                 alt="기본 반려견 프로필"
                                 width={115}
                                 height={115}
                             />
 
-                            <div className={styles.dogFields}>
+                            <div className="flex flex-col gap-7">
                                 <TextField
                                     label="반려견 이름"
                                     name="dogName"
@@ -215,19 +218,22 @@ export default function SignupPage() {
                                     }}
                                 />
 
-                                <fieldset className={styles.sizeField}>
-                                    <legend className={styles.sizeLegend}>
+                                <fieldset className="m-0 min-w-0 border-0 p-0">
+                                    <legend className="p-0 text-lg leading-[21px] font-medium text-(--text-secondary)">
                                         반려견 크기
-                                        <span className={styles.required} aria-hidden="true">
+                                        <span className="text-(--required)" aria-hidden="true">
                                             *
                                         </span>
                                     </legend>
 
-                                    <div className={styles.radioGroup}>
+                                    <div className="mt-3 flex flex-wrap gap-x-8 gap-y-3 px-5">
                                         {dogSizes.map(({ label, value }) => (
-                                            <label key={value} className={styles.radioChoice}>
+                                            <label
+                                                key={value}
+                                                className="relative flex min-h-[21px] cursor-pointer items-center gap-[9px] text-lg leading-[21px] font-medium text-(--text-placeholder)"
+                                            >
                                                 <input
-                                                    className={styles.radioInput}
+                                                    className="peer sr-only"
                                                     type="radio"
                                                     name="dogSize"
                                                     value={value}
@@ -241,7 +247,7 @@ export default function SignupPage() {
                                                 />
 
                                                 <img
-                                                    className={styles.radioIcon}
+                                                    className="block size-[18px] shrink-0 object-contain peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-(--primary)"
                                                     src={
                                                         dogSize === value
                                                             ? radioSelected
@@ -251,7 +257,9 @@ export default function SignupPage() {
                                                     aria-hidden="true"
                                                 />
 
-                                                <span>{label}</span>
+                                                <span className="peer-checked:font-semibold peer-checked:text-(--text-secondary)">
+                                                    {label}
+                                                </span>
                                             </label>
                                         ))}
                                     </div>
@@ -260,7 +268,7 @@ export default function SignupPage() {
                         </>
                     )}
 
-                    <div className={styles.bottomAction}>
+                    <div className="mt-auto pt-12">
                         <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
                             {isSubmitting
                                 ? '가입 중...'

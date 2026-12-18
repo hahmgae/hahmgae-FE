@@ -11,7 +11,7 @@ export default function BottomSheet({
     ...props
 }: BottomSheetProps) {
     const classes = [
-        'absolute inset-x-0 bottom-0 z-1 flex flex-col rounded-t-[25px] bg-(--white) px-5 pt-3.5 pb-5',
+        'absolute inset-x-0 bottom-0 z-1 flex flex-col rounded-t-[25px] bg-(--white) px-5 pt-3.5',
         className,
     ]
         .filter(Boolean)

@@ -1,5 +1,3 @@
-import styles from './map.module.css';
-
 type WalkStatsProps = {
     seconds: number;
     speed: number;
@@ -19,24 +17,45 @@ export default function WalkStats({
         .map((value) => String(value).padStart(2, '0'))
         .join(':');
 
-    return (
-        <dl className={compact ? styles.resultStats : styles.walkStats}>
-            <div className={styles.timeStat}>
-                <dt>산책 시간</dt>
-                <dd>{time}</dd>
-            </div>
+    const labelClass =
+        'text-base leading-[19px] font-normal whitespace-nowrap text-(--text-secondary)';
+    const unitClass = 'text-xs font-normal text-(--text-secondary)';
+    const valueClass = compact
+        ? 'm-0 mt-[3px] text-[clamp(18px,5.97vw,24px)] leading-[29px] font-semibold whitespace-nowrap'
+        : 'm-0 mt-2 text-2xl leading-[26px] font-semibold whitespace-nowrap';
 
-            <div>
-                <dt>{distanceLabel}</dt>
-                <dd>
-                    {(distanceM / 1000).toFixed(2)} <span>km</span>
+    return (
+        <dl
+            className={
+                compact
+                    ? 'm-0 grid min-h-20 grid-cols-[1.45fr_1fr_1fr] items-center gap-2 border-t border-(--border) px-3 pt-2.5 pb-2 text-center'
+                    : "relative mx-auto mt-8 mb-0 grid w-[268px] max-w-full grid-cols-[68px_68px] justify-between gap-y-8 text-center after:absolute after:bottom-[14px] after:left-1/2 after:h-[39px] after:w-px after:bg-(--border) after:content-['']"
+            }
+        >
+            <div className={compact ? undefined : 'col-span-full'}>
+                <dt className={labelClass}>산책 시간</dt>
+                <dd
+                    className={
+                        compact
+                            ? valueClass
+                            : 'm-0 mt-2 text-[36px] leading-[43px] font-semibold whitespace-nowrap'
+                    }
+                >
+                    {time}
                 </dd>
             </div>
 
             <div>
-                <dt>현재 속도</dt>
-                <dd>
-                    {speed.toFixed(1)} <span>km/h</span>
+                <dt className={labelClass}>{distanceLabel}</dt>
+                <dd className={valueClass}>
+                    {(distanceM / 1000).toFixed(2)} <span className={unitClass}>km</span>
+                </dd>
+            </div>
+
+            <div>
+                <dt className={labelClass}>현재 속도</dt>
+                <dd className={valueClass}>
+                    {speed.toFixed(1)} <span className={unitClass}>km/h</span>
                 </dd>
             </div>
         </dl>

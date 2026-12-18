@@ -10,7 +10,6 @@ import MapTypeToggle from './MapTypeToggle';
 import WalkResult from './WalkResult';
 import WalkStats from './WalkStats';
 import { mapAssets } from './mapAssets';
-import styles from './map.module.css';
 
 type Props = {
     mode: 'normal' | 'dog' | 'course';
@@ -66,7 +65,7 @@ export default function WalkFlow({
     const paused = walk.status === 'PAUSED';
 
     return (
-        <div className={styles.mapShell}>
+        <div className="relative isolate flex min-h-0 min-w-0 flex-1 overflow-hidden">
             {walk.status === 'COMPLETED' ? (
                 (completeView ?? (
                     <WalkResult
@@ -82,7 +81,10 @@ export default function WalkFlow({
                 ))
             ) : (
                 <main className="content" inert={dialogOpen}>
-                    <section className={styles.mapPage} aria-label="산책 진행">
+                    <section
+                        className="relative h-full min-h-[640px] overflow-hidden bg-(--gray-100)"
+                        aria-label="산책 진행"
+                    >
                         <NaverMap
                             courseId={courseId}
                             points={points}
@@ -97,7 +99,7 @@ export default function WalkFlow({
 
                         {mode !== 'course' && <MapTypeToggle mode={mode} disabled />}
 
-                        <BottomSheet className={styles.walkSheet} aria-label="산책 정보">
+                        <BottomSheet className="h-[343px] pb-[45px]" aria-label="산책 정보">
                             <WalkStats
                                 seconds={seconds}
                                 distanceM={
@@ -109,10 +111,11 @@ export default function WalkFlow({
                                 speed={walk.currentSpeedMps * 3.6}
                             />
 
-                            <div className={styles.walkActions}>
+                            <div className="mt-auto flex w-full items-center gap-4">
                                 <Button
                                     variant="walk"
-                                    className={styles.endButton}
+                                    fullWidth={false}
+                                    className="min-w-0 flex-1"
                                     disabled={busy || dialogOpen}
                                     onClick={() => {
                                         void action('end-confirm');

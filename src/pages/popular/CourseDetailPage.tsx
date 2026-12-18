@@ -165,7 +165,7 @@ export default function CourseDetailPage() {
 
         if (isArrived) {
             return (
-                <BottomSheet ref={sheetRef} aria-label="코스 시작점 도착">
+                <BottomSheet ref={sheetRef} className="pb-5" aria-label="코스 시작점 도착">
                     <div className="mt-6 flex items-center gap-3 px-2">
                         <span className="text-[28px] leading-none" aria-hidden="true">
                             🎉
@@ -198,7 +198,7 @@ export default function CourseDetailPage() {
 
         if (stage === 'moving') {
             return (
-                <BottomSheet ref={sheetRef} aria-label="시작점으로 이동 중">
+                <BottomSheet ref={sheetRef} className="pb-5" aria-label="시작점으로 이동 중">
                     <div className="mt-6 flex items-center gap-3 px-2">
                         <span className="flex size-9 items-center justify-center rounded-lg bg-(--primary-light) text-(--primary)">
                             <NavigationIcon />
@@ -231,7 +231,7 @@ export default function CourseDetailPage() {
         }
 
         return (
-            <BottomSheet ref={sheetRef} aria-label="코스 정보">
+            <BottomSheet ref={sheetRef} className="pb-5" aria-label="코스 정보">
                 <div className="mt-4 flex items-center justify-between border-b border-(--border) px-1 pb-3">
                     <div className="flex items-center gap-3">
                         <img className="size-9" src={profileImage} alt="" />

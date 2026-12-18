@@ -12,8 +12,6 @@ import NaverMap from './NaverMap';
 import MapTypeToggle from './MapTypeToggle';
 import WalkFlow from './WalkFlow';
 import { dogCourses } from './dogMapData';
-import sharedStyles from './map.module.css';
-import styles from './dogMap.module.css';
 
 const appearanceIndex: Record<string, number> = {
     SNIFF: 0,
@@ -110,9 +108,12 @@ export default function DogMapPage() {
     }
 
     return (
-        <div className={sharedStyles.mapShell}>
+        <div className="relative isolate flex min-h-0 min-w-0 flex-1 overflow-hidden">
             <main className="content">
-                <section className={styles.dogPage} aria-label="멍지도">
+                <section
+                    className="relative h-full min-h-[740px] overflow-hidden bg-(--gray-100)"
+                    aria-label="멍지도"
+                >
                     <NaverMap
                         courseId={
                             stage === 'recommend'
@@ -129,12 +130,20 @@ export default function DogMapPage() {
                     <MapTypeToggle mode="dog" disabled={busy || session.busy} />
 
                     {stage === 'select' ? (
-                        <section className={styles.selectionPanel} aria-label="산책 유형 선택">
-                            <div className={styles.selectionBackground} aria-hidden="true" />
+                        <section
+                            className="absolute inset-x-0 bottom-0 h-[457px]"
+                            aria-label="산책 유형 선택"
+                        >
+                            <div
+                                className="absolute inset-x-0 bottom-0 h-[343px] bg-(--background)"
+                                aria-hidden="true"
+                            />
 
-                            <h1 className={styles.prompt}>오늘은 어떤 산책을 해볼까요?</h1>
+                            <h1 className="relative mx-[18px] my-0 text-[clamp(20px,5.97vw,24px)] leading-[29px] font-medium text-(--text-primary)">
+                                오늘은 어떤 산책을 해볼까요?
+                            </h1>
 
-                            <div className={styles.courseList}>
+                            <div className="relative mt-4 flex snap-x snap-proximity [scrollbar-width:none] gap-[18px] overflow-x-auto px-5 pt-[18px] pb-3 [&::-webkit-scrollbar]:hidden">
                                 {dogCourses.map((fallback, index) => {
                                     const code = ['SNIFF', 'EASY', 'COMFORT', 'FOOTPRINT'][index];
 
@@ -144,20 +153,26 @@ export default function DogMapPage() {
                                         item?.available && item.recommendedCourse,
                                     );
 
+                                    const isSelected = Boolean(
+                                        item && selectedId === item.walkTypeId,
+                                    );
+
                                     return (
                                         <button
                                             key={code}
                                             type="button"
-                                            className={styles.courseCard}
+                                            className={`flex h-[254px] w-[199px] flex-[0_0_199px] snap-center flex-col rounded-[20px] bg-(--white) text-left text-(--text-primary) transition-[transform,border-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--course-color) motion-reduce:transition-none ${
+                                                isSelected
+                                                    ? '-translate-y-2.5 border-2 border-(--course-color) px-[13px] py-[17px]'
+                                                    : 'border border-(--border) px-3.5 py-[18px]'
+                                            }`}
                                             style={
                                                 {
                                                     '--course-color': fallback.color,
                                                     '--course-background': fallback.background,
                                                 } as CSSProperties
                                             }
-                                            aria-pressed={Boolean(
-                                                item && selectedId === item.walkTypeId,
-                                            )}
+                                            aria-pressed={isSelected}
                                             aria-disabled={!available}
                                             onClick={(event) => {
                                                 if (!item || !available) {
@@ -176,27 +191,39 @@ export default function DogMapPage() {
                                             }}
                                         >
                                             <img
-                                                className={styles.courseIcon}
+                                                className="block h-[50px] w-12 shrink-0 object-contain object-left"
                                                 src={fallback.icon}
                                                 alt=""
                                             />
 
-                                            <div className={styles.courseBody}>
-                                                <h2>{item?.name ?? fallback.name}</h2>
-                                                <p>{item?.description ?? fallback.description}</p>
+                                            <div className="min-h-0 flex-1 border-b border-(--border) py-3">
+                                                <h2 className="m-0 mb-[17px] text-[22px] leading-[26px] font-semibold">
+                                                    {item?.name ?? fallback.name}
+                                                </h2>
+                                                <p className="m-0 text-base leading-[19px] font-normal break-keep text-(--gray-500)">
+                                                    {item?.description ?? fallback.description}
+                                                </p>
                                             </div>
 
-                                            <div className={styles.courseMetrics}>
-                                                <span>
-                                                    <img src={fallback.timeIcon} alt="" />
+                                            <div className="mt-4 flex items-center justify-between gap-2">
+                                                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-(--course-background) px-2 py-1.5 text-sm leading-[17px] font-normal whitespace-nowrap text-(--course-color)">
+                                                    <img
+                                                        className="size-5 shrink-0"
+                                                        src={fallback.timeIcon}
+                                                        alt=""
+                                                    />
                                                     {item?.expectedDurationS == null
                                                         ? '—'
                                                         : Math.ceil(item.expectedDurationS / 60) +
                                                           '분'}
                                                 </span>
 
-                                                <span>
-                                                    <img src={fallback.distanceIcon} alt="" />
+                                                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-(--course-background) px-2 py-1.5 text-sm leading-[17px] font-normal whitespace-nowrap text-(--course-color)">
+                                                    <img
+                                                        className="size-5 shrink-0"
+                                                        src={fallback.distanceIcon}
+                                                        alt=""
+                                                    />
                                                     {item?.expectedDistanceM == null
                                                         ? '—'
                                                         : (item.expectedDistanceM / 1000).toFixed(
@@ -209,7 +236,7 @@ export default function DogMapPage() {
                                 })}
                             </div>
 
-                            <div className={styles.selectionAction}>
+                            <div className="absolute right-5 bottom-[45px] left-5">
                                 <Button
                                     disabled={!selected?.available || !selected.recommendedCourse}
                                     onClick={() => {
@@ -229,34 +256,48 @@ export default function DogMapPage() {
                         selected &&
                         course &&
                         visual && (
-                            <BottomSheet
-                                className={styles.recommendSheet}
-                                aria-label="오늘의 대표 코스"
-                            >
-                                <div className={styles.recommendHeading}>
-                                    <img src={visual.icon} alt="" />
+                            <BottomSheet className="h-[324px] pb-4" aria-label="오늘의 대표 코스">
+                                <div className="mt-8 flex items-center gap-3.5 px-2">
+                                    <img
+                                        className="size-[54px] shrink-0 object-contain"
+                                        src={visual.icon}
+                                        alt=""
+                                    />
 
-                                    <div>
-                                        <p>오늘의 대표 코스</p>
-                                        <h1>{course.name}</h1>
+                                    <div className="min-w-0">
+                                        <p className="m-0 text-sm leading-[17px] font-normal text-(--text-caption)">
+                                            오늘의 대표 코스
+                                        </p>
+                                        <h1 className="m-0 mt-2 text-[22px] leading-[26px] font-semibold break-keep text-(--text-primary)">
+                                            {course.name}
+                                        </h1>
                                     </div>
                                 </div>
 
-                                <dl className={styles.recommendStats}>
-                                    <div>
-                                        <dt>예상 산책 시간</dt>
-                                        <dd>약 {Math.ceil(course.expectedDurationS / 60)}분</dd>
+                                <dl className="relative m-0 mt-7 flex items-center justify-center gap-[50px] text-center after:absolute after:top-[5px] after:left-1/2 after:h-[34px] after:w-px after:bg-(--border) after:content-['']">
+                                    <div className="min-w-[100px]">
+                                        <dt className="text-base leading-[19px] font-normal text-(--text-secondary)">
+                                            예상 산책 시간
+                                        </dt>
+                                        <dd className="m-0 mt-1.5 text-xl leading-6 font-semibold text-(--text-primary)">
+                                            약 {Math.ceil(course.expectedDurationS / 60)}분
+                                        </dd>
                                     </div>
 
-                                    <div>
-                                        <dt>이동 거리</dt>
-                                        <dd>
-                                            {(course.distanceM / 1000).toFixed(2)} <span>km</span>
+                                    <div className="min-w-[100px]">
+                                        <dt className="text-base leading-[19px] font-normal text-(--text-secondary)">
+                                            이동 거리
+                                        </dt>
+                                        <dd className="m-0 mt-1.5 text-xl leading-6 font-semibold text-(--text-primary)">
+                                            {(course.distanceM / 1000).toFixed(2)}{' '}
+                                            <span className="text-xs font-normal text-(--text-secondary)">
+                                                km
+                                            </span>
                                         </dd>
                                     </div>
                                 </dl>
 
-                                <div className={styles.recommendAction}>
+                                <div className="mt-auto">
                                     <Button
                                         disabled={busy}
                                         loading={session.busy}
@@ -269,10 +310,11 @@ export default function DogMapPage() {
                                     </Button>
                                 </div>
 
-                                <div className={styles.recommendFooter}>
+                                <div className="flex h-[29px] shrink-0 items-end justify-center">
                                     {!recommendedAgain && (
                                         <button
                                             type="button"
+                                            className="border-0 bg-transparent p-0 text-base leading-[19px] font-normal text-(--text-caption) underline [text-underline-position:from-font]"
                                             disabled={busy || session.busy}
                                             onClick={() => {
                                                 void recommendAgain();
