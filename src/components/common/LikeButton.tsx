@@ -30,7 +30,6 @@ export default function LikeButton({
             aria-pressed={isLiked}
             aria-label={`좋아요 ${count}개`}
             onClick={(event) => {
-                // 카드 안에서 사용될 때 상세 화면 이동이 함께 일어나지 않도록 막습니다.
                 event.stopPropagation();
                 onToggle();
             }}

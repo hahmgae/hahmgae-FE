@@ -52,7 +52,6 @@ export default function BottomNavigation() {
                 const isActive =
                     pathname === '/' ? path === '/map' : isMatched(pathname, matchPaths);
 
-                // 활성 아이콘이 따로 없는 메뉴는 배경 원으로 활성 상태를 표시합니다.
                 const highlightClass = isActive && !activeIcon ? 'bg-(--primary-light)' : '';
 
                 return (

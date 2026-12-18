@@ -40,7 +40,6 @@ export default function ConfirmModal({
         };
     }, [isOpen]);
 
-    // 모달이 열려 있는 동안 포커스가 모달 밖으로 나가지 않도록 합니다.
     function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
         if (event.key === 'Escape' && !isBusy) {
             event.preventDefault();
@@ -85,7 +84,7 @@ export default function ConfirmModal({
             >
                 <h2
                     id={titleId}
-                    className="m-0 mb-4 text-center text-lg leading-[21px] font-medium"
+                    className="m-0 mb-4 text-center text-lg leading-[21px] font-medium whitespace-pre-line"
                 >
                     {title}
                 </h2>
