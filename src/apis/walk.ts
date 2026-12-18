@@ -1,0 +1,235 @@
+import axios from 'axios';
+import { api } from './axios';
+
+export type RoutePoint = {
+    seq: number;
+    segmentNo: number;
+    latitude: number;
+    longitude: number;
+};
+
+export type GpsPoint = RoutePoint & {
+    recordedAt: string;
+    accuracyM: number | null;
+};
+
+export type WalkStatus = 'RUNNING' | 'PAUSED' | 'END_CONFIRM' | 'COMPLETED';
+
+export type WalkState = {
+    walkId: string;
+    status: WalkStatus;
+    segmentNo: number;
+    activeDurationMs: number;
+    currentSpeedMps: number;
+};
+
+export type WalkData = WalkState & {
+    dogName: string;
+    distanceM: number;
+    startedAt?: string;
+    avgSpeedMps?: number;
+    points?: RoutePoint[];
+};
+
+export type Course = {
+    courseId: string;
+    name: string;
+    expectedDurationS: number;
+    distanceM: number;
+};
+
+export type WalkType = {
+    walkTypeId: string;
+    code: string;
+    name: string;
+    description: string;
+    expectedDurationS: number | null;
+    expectedDistanceM: number | null;
+    available: boolean;
+    recommendedCourse: Course | null;
+};
+
+type Envelope<T> = {
+    success: boolean;
+    code: string;
+    message: string;
+    data: T | null;
+};
+
+async function request<T>(method: 'GET' | 'POST' | 'PUT', url: string, data?: unknown): Promise<T> {
+    if (!import.meta.env.VITE_API_BASE_URL?.trim()) {
+        throw new Error('API 서버 주소가 설정되지 않았습니다.');
+    }
+
+    const response = await api.request<Envelope<T>>({
+        method,
+        url,
+        data,
+    });
+
+    if (!response.data.success || response.data.data === null) {
+        throw new Error(response.data.message || '서버 응답을 확인할 수 없습니다.');
+    }
+
+    return response.data.data;
+}
+
+export const walkApi = {
+    me: () =>
+        request<{
+            name: string;
+            dog: {
+                dogId: number;
+                name: string;
+                size: string;
+            } | null;
+        }>('GET', '/api/v1/members/me'),
+
+    types: () => request<{ items: WalkType[] }>('GET', '/api/v1/walk-types'),
+
+    recommend: (typeId: string, excludeCourseId: string) =>
+        request<{
+            walkTypeId: string;
+            course: Course;
+        }>(
+            'GET',
+            `/api/v1/walk-types/${encodeURIComponent(typeId)}` +
+                `/recommended-course?excludeCourseId=${encodeURIComponent(excludeCourseId)}`,
+        ),
+
+    route: (courseId: string) =>
+        request<{
+            courseId: string;
+            points: RoutePoint[];
+        }>('GET', `/api/v1/courses/${encodeURIComponent(courseId)}/route`),
+
+    start: (payload: {
+        dogId: string;
+        mode: 'GENERAL' | 'DOG_MAP';
+        walkTypeId?: string;
+        followedCourseId?: string;
+    }) => request<WalkData>('POST', '/api/v1/walks', payload),
+
+    detail: (walkId: string) =>
+        request<WalkData>('GET', `/api/v1/walks/${encodeURIComponent(walkId)}`),
+
+    points: (walkId: string, points: GpsPoint[]) =>
+        request<
+            WalkState & {
+                distanceM: number;
+                acceptedCount: number;
+                duplicateCount: number;
+            }
+        >('POST', `/api/v1/walks/${encodeURIComponent(walkId)}/points`, { points }),
+
+    action: (
+        walkId: string,
+        action: 'pause' | 'resume' | 'end-confirm' | 'end-cancel' | 'complete',
+    ) =>
+        request<
+            WalkState & {
+                distanceM?: number;
+                avgSpeedMps?: number;
+            }
+        >('POST', `/api/v1/walks/${encodeURIComponent(walkId)}/${action}`),
+
+    save: (walkId: string, name: string, sharePublicly: boolean) =>
+        request<{
+            walkId: string;
+            name: string;
+            courseId: string;
+            visibility: string;
+        }>('PUT', `/api/v1/walks/${encodeURIComponent(walkId)}/result`, { name, sharePublicly }),
+};
+
+export function walkError(error: unknown): string {
+    if (axios.isAxiosError<Envelope<unknown>>(error)) {
+        if (!error.response) {
+            return error.code === 'ECONNABORTED'
+                ? '응답 시간이 초과되었습니다. 처리 여부를 확인한 뒤 다시 시도해 주세요.'
+                : '서버에 연결할 수 없습니다. BE 실행 상태를 확인해 주세요.';
+        }
+
+        if (error.response.status === 401) {
+            return '로그인이 필요하거나 만료되었습니다. 다시 로그인해 주세요.';
+        }
+
+        if (error.response.status >= 500) {
+            return '서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+        }
+
+        return error.response.data?.message || `요청에 실패했습니다. (${error.response.status})`;
+    }
+
+    return error instanceof Error ? error.message : '요청을 처리하지 못했습니다.';
+}
+
+let fakeStartedAt: number | null = null;
+let fakeLastTimestamp = 0;
+
+function createFakePosition(): GeolocationPosition {
+    const timestamp = Math.max(Date.now(), fakeLastTimestamp + 1);
+    fakeLastTimestamp = timestamp;
+
+    if (fakeStartedAt === null) {
+        fakeStartedAt = timestamp;
+    }
+
+    const elapsedSeconds = (timestamp - fakeStartedAt) / 1000;
+
+    // 초당 약 1.1m 이동: 5초마다 약 5.5m
+    const values = {
+        latitude: 37.5665 + elapsedSeconds * 0.00001,
+        longitude: 126.978,
+        accuracy: 5,
+        altitude: null,
+        altitudeAccuracy: null,
+        heading: 0,
+        speed: 1.1,
+    };
+
+    const coords = {
+        ...values,
+        toJSON: () => ({ ...values }),
+    };
+
+    return {
+        coords,
+        timestamp,
+        toJSON: () => ({
+            coords: coords.toJSON(),
+            timestamp,
+        }),
+    };
+}
+
+export function currentPosition(): Promise<GeolocationPosition> {
+    if (import.meta.env.DEV && import.meta.env.VITE_FAKE_GPS === 'true') {
+        return Promise.resolve(createFakePosition());
+    }
+
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error('현재 브라우저는 위치 정보를 지원하지 않습니다.'));
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            resolve,
+            (error) => {
+                reject(
+                    new Error(
+                        error.code === 1
+                            ? '산책 기록을 위해 브라우저의 위치 권한을 허용해 주세요.'
+                            : '현재 위치를 확인하지 못했습니다. 위치 설정을 확인해 주세요.',
+                    ),
+                );
+            },
+            {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 15000,
+            },
+        );
+    });
+}

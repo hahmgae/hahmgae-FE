@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { getAuthErrorMessage, signup } from '@/apis/auth';
+import type { DogSize } from '@/apis/auth';
 import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import Toast from '@/components/common/Toast';
@@ -41,11 +43,16 @@ const accountFields = [
     },
 ] as const;
 
-const dogSizes = ['소형견', '중형견', '대형견'] as const;
+const dogSizes: { label: string; value: DogSize }[] = [
+    { label: '소형견', value: 'SMALL' },
+    { label: '중형견', value: 'MEDIUM' },
+    { label: '대형견', value: 'LARGE' },
+];
 
 export default function SignupPage() {
     const navigate = useNavigate();
     const pageRef = useRef<HTMLElement>(null);
+    const submittingRef = useRef(false);
     const [step, setStep] = useState<'account' | 'dog'>('account');
     const [account, setAccount] = useState({
         userId: '',
@@ -54,34 +61,82 @@ export default function SignupPage() {
         nickname: '',
     });
     const [dogName, setDogName] = useState('');
-    const [dogSize, setDogSize] = useState('');
+    const [dogSize, setDogSize] = useState<DogSize | ''>('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast, showToast, hideToast } = useToast();
 
     const isAccountComplete = Object.values(account).every((value) => value.trim());
     const isDogComplete = Boolean(dogName.trim() && dogSize);
     const canSubmit = step === 'account' ? isAccountComplete : isDogComplete;
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function validateAccount(): string | null {
+        if (!isAccountComplete) {
+            return '계정 정보를 모두 입력해 주세요.';
+        }
+        if (account.userId.trim().length > 100) {
+            return '아이디는 100자 이하로 입력해 주세요.';
+        }
+        if (account.nickname.trim().length > 100) {
+            return '닉네임은 100자 이하로 입력해 주세요.';
+        }
+        // BCrypt의 제한은 문자 수가 아닌 UTF-8 바이트 수입니다.
+        if (new TextEncoder().encode(account.password).length > 72) {
+            return '비밀번호는 UTF-8 기준 72바이트 이하로 입력해 주세요.';
+        }
+        if (account.password !== account.passwordConfirm) {
+            return '비밀번호가 일치하지 않습니다.';
+        }
+        return null;
+    }
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!canSubmit) {
+        if (submittingRef.current) return;
+
+        const accountError = validateAccount();
+        if (accountError) {
+            showToast(accountError);
+            if (step !== 'account') setStep('account');
             return;
         }
 
         if (step === 'account') {
-            if (account.password !== account.passwordConfirm) {
-                showToast('비밀번호가 일치하지 않습니다.');
-                return;
-            }
-
             hideToast();
             setStep('dog');
             pageRef.current?.scrollTo(0, 0);
             return;
         }
 
+        if (!dogName.trim() || !dogSize) {
+            showToast('반려견 이름과 크기를 입력해 주세요.');
+            return;
+        }
+
+        submittingRef.current = true;
+        setIsSubmitting(true);
         hideToast();
-        navigate('/', { replace: true });
+
+        try {
+            await signup({
+                loginId: account.userId.trim(),
+                password: account.password,
+                passwordConfirm: account.passwordConfirm,
+                name: account.nickname.trim(),
+                dogName: dogName.trim(),
+                dogSize,
+            });
+
+            navigate('/', { replace: true });
+        } catch (error) {
+            // 중복 아이디라면 계정 단계에서 바로 수정할 수 있게 합니다.
+            showToast(getAuthErrorMessage(error, 'signup'));
+            setStep('account');
+            pageRef.current?.scrollTo(0, 0);
+        } finally {
+            submittingRef.current = false;
+            setIsSubmitting(false);
+        }
     }
 
     return (
@@ -124,6 +179,7 @@ export default function SignupPage() {
                                     type={field.type}
                                     autoComplete={field.autoComplete}
                                     required
+                                    disabled={isSubmitting}
                                     value={account[field.name]}
                                     onChange={(event) => {
                                         setAccount((current) => ({
@@ -151,9 +207,11 @@ export default function SignupPage() {
                                     name="dogName"
                                     placeholder="예) 콩이"
                                     required
+                                    disabled={isSubmitting}
                                     value={dogName}
                                     onChange={(event) => {
                                         setDogName(event.target.value);
+                                        hideToast();
                                     }}
                                 />
 
@@ -166,24 +224,26 @@ export default function SignupPage() {
                                     </legend>
 
                                     <div className={styles.radioGroup}>
-                                        {dogSizes.map((size) => (
-                                            <label key={size} className={styles.radioChoice}>
+                                        {dogSizes.map(({ label, value }) => (
+                                            <label key={value} className={styles.radioChoice}>
                                                 <input
                                                     className={styles.radioInput}
                                                     type="radio"
                                                     name="dogSize"
-                                                    value={size}
+                                                    value={value}
                                                     required
-                                                    checked={dogSize === size}
+                                                    disabled={isSubmitting}
+                                                    checked={dogSize === value}
                                                     onChange={() => {
-                                                        setDogSize(size);
+                                                        setDogSize(value);
+                                                        hideToast();
                                                     }}
                                                 />
 
                                                 <img
                                                     className={styles.radioIcon}
                                                     src={
-                                                        dogSize === size
+                                                        dogSize === value
                                                             ? radioSelected
                                                             : radioDefault
                                                     }
@@ -191,7 +251,7 @@ export default function SignupPage() {
                                                     aria-hidden="true"
                                                 />
 
-                                                <span>{size}</span>
+                                                <span>{label}</span>
                                             </label>
                                         ))}
                                     </div>
@@ -201,8 +261,12 @@ export default function SignupPage() {
                     )}
 
                     <div className={styles.bottomAction}>
-                        <Button type="submit" disabled={!canSubmit}>
-                            {step === 'account' ? '다음으로' : '함개 시작하기'}
+                        <Button type="submit" disabled={!canSubmit} loading={isSubmitting}>
+                            {isSubmitting
+                                ? '가입 중...'
+                                : step === 'account'
+                                  ? '다음으로'
+                                  : '함개 시작하기'}
                         </Button>
                     </div>
                 </form>

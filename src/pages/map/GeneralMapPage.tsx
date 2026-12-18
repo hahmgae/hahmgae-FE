@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import useWalkSession from '@/hooks/useWalkSession';
 import Button from '@/components/common/Button';
 import IconButton from '@/components/common/IconButton';
 import Toast from '@/components/common/Toast';
@@ -9,11 +9,21 @@ import { mapAssets } from './mapAssets';
 import styles from './map.module.css';
 
 export default function GeneralMapPage() {
-    const [started, setStarted] = useState(false);
     const { toast, showToast, hideToast } = useToast();
 
-    if (started) {
-        return <WalkFlow mode="normal" onHome={() => setStarted(false)} />;
+    const session = useWalkSession({
+        mode: 'normal',
+        onNotice: showToast,
+    });
+
+    if (session.walk) {
+        return (
+            <>
+                <WalkFlow mode="normal" session={session} onHome={session.reset} />
+
+                <Toast message={toast?.message ?? null} messageId={toast?.id} />
+            </>
+        );
     }
 
     function showPendingPage() {
@@ -28,9 +38,10 @@ export default function GeneralMapPage() {
 
                     <div className={styles.startAction}>
                         <Button
+                            loading={session.busy}
                             onClick={() => {
                                 hideToast();
-                                setStarted(true);
+                                void session.start();
                             }}
                         >
                             산책하기
