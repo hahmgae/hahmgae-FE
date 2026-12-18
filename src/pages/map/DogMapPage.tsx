@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { walkApi, walkError } from '@/apis/walk';
 import type { Course, WalkType } from '@/apis/walk';
+import BottomSheet from '@/components/common/BottomSheet';
 import Button from '@/components/common/Button';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
@@ -228,12 +229,10 @@ export default function DogMapPage() {
                         selected &&
                         course &&
                         visual && (
-                            <section
+                            <BottomSheet
                                 className={styles.recommendSheet}
                                 aria-label="오늘의 대표 코스"
                             >
-                                <div className={sharedStyles.sheetHandle} aria-hidden="true" />
-
                                 <div className={styles.recommendHeading}>
                                     <img src={visual.icon} alt="" />
 
@@ -283,7 +282,7 @@ export default function DogMapPage() {
                                         </button>
                                     )}
                                 </div>
-                            </section>
+                            </BottomSheet>
                         )
                     )}
                 </section>
