@@ -4,6 +4,7 @@ import type { KeyboardEvent } from 'react';
 type ConfirmModalProps = {
     isOpen: boolean;
     title: string;
+    description?: string;
     cancelLabel?: string;
     confirmLabel?: string;
     isBusy?: boolean;
@@ -17,6 +18,7 @@ const ACTION_BUTTON_CLASS =
 export default function ConfirmModal({
     isOpen,
     title,
+    description,
     cancelLabel = '계속하기',
     confirmLabel = '그만하기',
     isBusy = false,
@@ -24,6 +26,7 @@ export default function ConfirmModal({
     onConfirm,
 }: ConfirmModalProps) {
     const titleId = useId();
+    const descriptionId = useId();
     const dialogRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
@@ -79,6 +82,7 @@ export default function ConfirmModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
+                aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 onKeyDown={handleKeyDown}
             >
@@ -88,6 +92,15 @@ export default function ConfirmModal({
                 >
                     {title}
                 </h2>
+
+                {description && (
+                    <p
+                        id={descriptionId}
+                        className="m-0 -mt-2 mb-4 px-2 text-center text-[13px] leading-[17px] break-keep whitespace-pre-line text-(--required)"
+                    >
+                        {description}
+                    </p>
+                )}
 
                 <div className="flex gap-1">
                     <button

@@ -139,6 +139,11 @@ export default function WalkFlow({
             <ConfirmModal
                 isOpen={dialogOpen}
                 title={endTitle}
+                description={
+                    mode !== 'course' && walk.distanceM <= 0
+                        ? '아직 이동 거리가 없어 발자국을 저장할 수 없어요. 조금 더 걸어 볼까요?'
+                        : undefined
+                }
                 isBusy={busy}
                 onCancel={() => {
                     void action('end-cancel');
