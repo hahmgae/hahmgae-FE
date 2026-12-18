@@ -64,6 +64,7 @@ export default function WalkFlow({
         clock.snapshot === walk ? clock.seconds : Math.floor(walk.activeDurationMs / 1000);
 
     const paused = walk.status === 'PAUSED';
+    const hasNoDistance = mode !== 'course' && walk.distanceM <= 0;
 
     return (
         <div className={styles.mapShell}>
@@ -138,14 +139,22 @@ export default function WalkFlow({
 
             <ConfirmModal
                 isOpen={dialogOpen}
-                title={endTitle}
+                title={
+                    hasNoDistance
+                        ? '아직 이동 거리가 없어 발자국을 저장할 수 없어요.\n조금 더 걸어 볼까요?'
+                        : endTitle
+                }
                 isBusy={busy}
                 onCancel={() => {
                     void action('end-cancel');
                 }}
-                onConfirm={() => {
-                    void action('complete');
-                }}
+                onConfirm={
+                    hasNoDistance
+                        ? undefined
+                        : () => {
+                              void action('complete');
+                          }
+                }
             />
         </div>
     );

@@ -8,7 +8,7 @@ type ConfirmModalProps = {
     confirmLabel?: string;
     isBusy?: boolean;
     onCancel: () => void;
-    onConfirm: () => void;
+    onConfirm?: () => void;
 };
 
 const ACTION_BUTTON_CLASS =
@@ -84,12 +84,12 @@ export default function ConfirmModal({
             >
                 <h2
                     id={titleId}
-                    className="m-0 mb-4 text-center text-lg leading-[21px] font-medium whitespace-pre-line"
+                    className="m-0 mb-4 text-center text-lg leading-[21px] font-medium break-keep whitespace-pre-line"
                 >
                     {title}
                 </h2>
 
-                <div className="flex gap-1">
+                <div className="flex justify-center gap-1">
                     <button
                         type="button"
                         className={`${ACTION_BUTTON_CLASS} bg-(--primary-light) text-(--black)`}
@@ -99,14 +99,16 @@ export default function ConfirmModal({
                         {cancelLabel}
                     </button>
 
-                    <button
-                        type="button"
-                        className={`${ACTION_BUTTON_CLASS} bg-[rgb(217_217_217/40%)] text-(--text-secondary)`}
-                        disabled={isBusy}
-                        onClick={onConfirm}
-                    >
-                        {confirmLabel}
-                    </button>
+                    {onConfirm && (
+                        <button
+                            type="button"
+                            className={`${ACTION_BUTTON_CLASS} bg-[rgb(217_217_217/40%)] text-(--text-secondary)`}
+                            disabled={isBusy}
+                            onClick={onConfirm}
+                        >
+                            {confirmLabel}
+                        </button>
+                    )}
                 </div>
             </section>
         </div>
