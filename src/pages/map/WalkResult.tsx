@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import type { RoutePoint } from '@/apis/walk';
+import NaverMap from './NaverMap';
 import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import WalkStats from './WalkStats';
 import { mapAssets } from './mapAssets';
 
 type WalkResultProps = {
+    points: RoutePoint[];
     seconds: number;
     dogName: string;
     distanceM: number;
@@ -17,6 +20,7 @@ type WalkResultProps = {
 };
 
 export default function WalkResult({
+    points,
     seconds,
     dogName,
     distanceM,
@@ -67,9 +71,12 @@ export default function WalkResult({
                     </h1>
                 </header>
 
-                <div
-                    className="h-[223px] shrink-0 rounded-[15px] bg-(--gray-200)"
-                    aria-label="산책 경로 표시 영역"
+                <NaverMap
+                    className="relative isolate h-[223px] shrink-0 overflow-hidden rounded-[15px] bg-(--gray-200)"
+                    points={points}
+                    locate={false}
+                    follow={false}
+                    onError={onNotice}
                 />
 
                 <section
@@ -88,11 +95,6 @@ export default function WalkResult({
                         value={courseName}
                         onChange={(event) => {
                             setCourseName(event.target.value);
-                        }}
-                        onBlur={() => {
-                            if (!hasName) {
-                                onNotice('발자국 이름을 입력해 주세요');
-                            }
                         }}
                     />
 
@@ -122,7 +124,7 @@ export default function WalkResult({
                 </label>
 
                 <div className="mt-auto pt-12">
-                    <Button type="submit" disabled={!hasName} loading={busy}>
+                    <Button type="submit" loading={busy}>
                         홈으로 이동하기
                     </Button>
                 </div>

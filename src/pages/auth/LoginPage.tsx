@@ -6,9 +6,9 @@ import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
-import logo from '../../../assets/image/login_signup/함개 글씨 로고.svg';
-import ownerImage from '../../../assets/image/login_signup/견주 그림.svg';
-import dogImage from '../../../assets/image/login_signup/강아지 그림.svg';
+import logo from '../../../assets/image/login_signup/hahmgae-logo.svg';
+import ownerImage from '../../../assets/image/login_signup/owner.svg';
+import dogImage from '../../../assets/image/login_signup/dog.svg';
 
 export default function LoginPage() {
     const navigate = useNavigate();

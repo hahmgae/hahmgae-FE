@@ -8,13 +8,13 @@ import useLikedCourses from '@/hooks/useLikedCourses';
 import useToast from '@/hooks/useToast';
 import { ChevronIcon, RouteIcon } from '@/pages/popular/CourseIcons';
 import { getDogSizeLabel } from '@/utils/dog';
-import profileImage from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
+import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
 
 const WALK_STATS = [
-    { label: '총 산책', unit: '회' },
-    { label: '총 거리', unit: 'km' },
-    { label: '총 시간', unit: '시간' },
-];
+    { key: 'totalWalks', label: '총 산책', unit: '회' },
+    { key: 'totalDistanceM', label: '총 거리', unit: 'km' },
+    { key: 'totalDurationS', label: '총 시간', unit: '시간' },
+] as const;
 
 export default function MyPage() {
     const navigate = useNavigate();
@@ -26,6 +26,20 @@ export default function MyPage() {
     });
     const likedCoursesQuery = useLikedCourses();
 
+    const walkStatsQuery = useQuery({
+        queryKey: ['member', 'walk-stats'],
+        queryFn: () => memberApi.walkStats(),
+        staleTime: 0,
+        refetchOnMount: 'always',
+    });
+
+    const walkStatsError = walkStatsQuery.error;
+
+    useEffect(() => {
+        if (walkStatsError) {
+            showToast(walkError(walkStatsError));
+        }
+    }, [walkStatsError, showToast]);
     const myPageError = myPageQuery.error;
     const likedCoursesError = likedCoursesQuery.error;
 
@@ -43,6 +57,14 @@ export default function MyPage() {
 
     const dog = myPageQuery.data?.dog;
     const likedCourses = likedCoursesQuery.data ?? [];
+
+    const stats = walkStatsQuery.data;
+
+    const statValues = {
+        totalWalks: stats ? String(stats.totalWalks) : '-',
+        totalDistanceM: stats ? (stats.totalDistanceM / 1000).toFixed(2) : '-',
+        totalDurationS: stats ? (stats.totalDurationS / 3600).toFixed(2) : '-',
+    };
 
     return (
         <section
@@ -87,14 +109,14 @@ export default function MyPage() {
             </h2>
 
             <dl className="relative m-0 mt-[18px] grid grid-cols-3 gap-2.5">
-                {WALK_STATS.map(({ label, unit }) => (
+                {WALK_STATS.map(({ key, label, unit }) => (
                     <div
                         key={label}
                         className="flex h-[70px] flex-col items-center justify-center rounded-xl border border-(--border) bg-(--white)"
                     >
                         <dt className="text-[13px] leading-4 text-(--text-secondary)">{label}</dt>
                         <dd className="m-0 mt-1.5 text-[22px] leading-[26px] font-semibold text-(--text-primary)">
-                            -
+                            {statValues[key]}
                             <span className="ml-1.5 text-[11px] font-normal text-(--text-caption)">
                                 {unit}
                             </span>

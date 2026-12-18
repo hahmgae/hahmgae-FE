@@ -7,9 +7,9 @@ import Button from '@/components/common/Button';
 import TextField from '@/components/common/TextField';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
-import dogProfile from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
-import radioDefault from '../../../assets/image/login_signup/로그인_circle default.svg';
-import radioSelected from '../../../assets/image/login_signup/로그인_circle_varient.svg';
+import dogProfile from '../../../assets/image/login_signup/default-dog-profile.svg';
+import radioDefault from '../../../assets/image/login_signup/radio-default.svg';
+import radioSelected from '../../../assets/image/login_signup/radio-selected.svg';
 
 const accountFields = [
     {

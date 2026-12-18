@@ -70,6 +70,7 @@ export default function WalkFlow({
             {walk.status === 'COMPLETED' ? (
                 (completeView ?? (
                     <WalkResult
+                        points={points}
                         seconds={seconds}
                         dogName={walk.dogName}
                         distanceM={walk.distanceM}
