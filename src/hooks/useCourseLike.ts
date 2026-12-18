@@ -33,6 +33,8 @@ export default function useCourseLike(onError: (message: string) => void) {
             queryClient.setQueryData<CourseDetail>(['course', result.courseId], (detail) =>
                 detail ? { ...detail, ...patch } : detail,
             );
+
+            void queryClient.invalidateQueries({ queryKey: ['liked-courses'] });
         },
         onError: (error) => onError(walkError(error)),
     });
