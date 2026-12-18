@@ -5,9 +5,16 @@ type WalkStatsProps = {
     speed: number;
     distanceM: number;
     compact?: boolean;
+    distanceLabel?: string;
 };
 
-export default function WalkStats({ seconds, speed, distanceM, compact = false }: WalkStatsProps) {
+export default function WalkStats({
+    seconds,
+    speed,
+    distanceM,
+    compact = false,
+    distanceLabel = '이동 거리',
+}: WalkStatsProps) {
     const time = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
         .map((value) => String(value).padStart(2, '0'))
         .join(':');
@@ -20,7 +27,7 @@ export default function WalkStats({ seconds, speed, distanceM, compact = false }
             </div>
 
             <div>
-                <dt>이동 거리</dt>
+                <dt>{distanceLabel}</dt>
                 <dd>
                     {(distanceM / 1000).toFixed(2)} <span>km</span>
                 </dd>

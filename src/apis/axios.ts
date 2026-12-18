@@ -18,9 +18,7 @@ const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
 export const api = axios.create({
     baseURL: apiBaseURL,
     timeout: 10000,
-    headers: apiBaseURL?.includes('.ngrok-free.dev')
-        ? { 'ngrok-skip-browser-warning': 'true' }
-        : {},
+    headers: { 'ngrok-skip-browser-warning': 'true' },
 });
 
 api.interceptors.request.use((config) => {

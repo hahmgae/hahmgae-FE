@@ -5,6 +5,7 @@ import DogMapPage from '@/pages/map/DogMapPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import SignupPage from '@/pages/auth/SignupPage';
 import PopularPage from '@/pages/popular/PopularPage';
+import CourseDetailPage from '@/pages/popular/CourseDetailPage';
 import MyPage from '@/pages/mypage/MyPage';
 
 export const router = createBrowserRouter([
@@ -27,6 +28,10 @@ export const router = createBrowserRouter([
     {
         path: '/signup',
         element: <SignupPage />,
+    },
+    {
+        path: '/popular/:courseId',
+        element: <CourseDetailPage />,
     },
     {
         element: <MainLayout />,

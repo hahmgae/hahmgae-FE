@@ -3,13 +3,19 @@ import { currentPosition, walkApi, walkError } from '@/apis/walk';
 import type { GpsPoint, RoutePoint, WalkData } from '@/apis/walk';
 
 type StartOptions = {
-    mode: 'normal' | 'dog';
+    mode: 'normal' | 'dog' | 'course';
     walkTypeId?: string;
     followedCourseId?: string;
     onNotice: (message: string) => void;
 };
 
 type Action = 'pause' | 'resume' | 'end-confirm' | 'end-cancel' | 'complete';
+
+const WALK_MODES = {
+    normal: 'GENERAL',
+    dog: 'DOG_MAP',
+    course: 'COURSE_GUIDED',
+} as const;
 
 export default function useWalkSession(options: StartOptions) {
     const [walk, setWalk] = useState<WalkData | null>(null);
@@ -69,7 +75,7 @@ export default function useWalkSession(options: StartOptions) {
         setBusy(true);
 
         try {
-            await currentPosition();
+            const position = await currentPosition();
 
             const me = await walkApi.me();
 
@@ -81,13 +87,26 @@ export default function useWalkSession(options: StartOptions) {
                 throw new Error('산책 유형을 먼저 선택해 주세요.');
             }
 
+            if (options.mode === 'course' && !options.followedCourseId) {
+                throw new Error('따라갈 코스를 찾을 수 없습니다.');
+            }
+
             const response = await walkApi.start({
                 dogId: String(me.dog.dogId),
-                mode: options.mode === 'normal' ? 'GENERAL' : 'DOG_MAP',
+                mode: WALK_MODES[options.mode],
                 ...(options.mode === 'dog'
                     ? {
                           walkTypeId: options.walkTypeId,
                           followedCourseId: options.followedCourseId,
+                      }
+                    : {}),
+                ...(options.mode === 'course'
+                    ? {
+                          followedCourseId: options.followedCourseId,
+                          position: {
+                              latitude: position.coords.latitude,
+                              longitude: position.coords.longitude,
+                          },
                       }
                     : {}),
             });
