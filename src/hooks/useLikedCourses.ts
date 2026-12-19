@@ -18,9 +18,10 @@ async function fetchLikedCourses() {
     return likedCourses;
 }
 
-export default function useLikedCourses() {
+export default function useLikedCourses(enabled = true) {
     return useQuery({
         queryKey: ['liked-courses'],
         queryFn: fetchLikedCourses,
+        enabled,
     });
 }

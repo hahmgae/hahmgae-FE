@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { memberApi } from '@/apis/member';
+import { hasValidAuth } from '@/apis/axios';
 import { walkError } from '@/apis/walk';
 import Toast from '@/components/common/Toast';
 import useLikedCourses from '@/hooks/useLikedCourses';
@@ -19,12 +20,13 @@ const WALK_STATS = [
 export default function MyPage() {
     const navigate = useNavigate();
     const { toast, showToast } = useToast();
-
+    const authenticated = hasValidAuth();
     const myPageQuery = useQuery({
         queryKey: ['member', 'me'],
         queryFn: () => memberApi.me(),
+        enabled: authenticated,
     });
-    const likedCoursesQuery = useLikedCourses();
+    const likedCoursesQuery = useLikedCourses(authenticated);
 
     const walkStatsQuery = useQuery({
         queryKey: ['member', 'walk-stats'],
@@ -55,8 +57,8 @@ export default function MyPage() {
         }
     }, [likedCoursesError, showToast]);
 
-    const dog = myPageQuery.data?.dog;
-    const likedCourses = likedCoursesQuery.data ?? [];
+    const dog = authenticated ? myPageQuery.data?.dog : undefined;
+    const likedCourses = authenticated ? (likedCoursesQuery.data ?? []) : [];
 
     const stats = walkStatsQuery.data;
 
@@ -86,8 +88,15 @@ export default function MyPage() {
             <button
                 type="button"
                 className="relative mt-7 flex h-[84px] w-full items-center gap-[18px] rounded-[15px] border border-[rgb(217_217_217/50%)] bg-[rgb(255_255_255/70%)] pr-6 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) active:shadow-[inset_0_2px_10px_rgb(0_0_0/8%)] disabled:cursor-default"
-                disabled={!dog}
-                onClick={() => navigate('/mypage/dog')}
+                disabled={authenticated && !dog}
+                onClick={() => {
+                    if (!hasValidAuth()) {
+                        navigate('/login');
+                        return;
+                    }
+
+                    navigate('/mypage/dog');
+                }}
             >
                 <img className="size-[54px] shrink-0" src={profileImage} alt="" />
 
