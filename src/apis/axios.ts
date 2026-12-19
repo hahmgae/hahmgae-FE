@@ -3,6 +3,13 @@ import axios from 'axios';
 const TOKEN_KEY = 'hahmgae.accessToken';
 const EXPIRES_AT_KEY = 'hahmgae.expiresAt';
 
+export function hasValidAuth() {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    const expiresAt = Number(sessionStorage.getItem(EXPIRES_AT_KEY));
+
+    return Boolean(token && expiresAt > Date.now());
+}
+
 export function clearAuth() {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(EXPIRES_AT_KEY);

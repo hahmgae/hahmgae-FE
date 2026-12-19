@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { hasValidAuth } from '@/apis/axios';
 import { currentPosition, walkApi, walkError } from '@/apis/walk';
 import type { GpsPoint, RoutePoint, WalkData } from '@/apis/walk';
 
@@ -18,6 +20,7 @@ const WALK_MODES = {
 } as const;
 
 export default function useWalkSession(options: StartOptions) {
+    const navigate = useNavigate();
     const [walk, setWalk] = useState<WalkData | null>(null);
     const [points, setPoints] = useState<RoutePoint[]>([]);
     const [busy, setBusy] = useState(false);
@@ -70,6 +73,11 @@ export default function useWalkSession(options: StartOptions) {
 
     async function start() {
         if (locked.current || walkRef.current) return;
+
+        if (!hasValidAuth()) {
+            navigate('/login');
+            return;
+        }
 
         locked.current = true;
         setBusy(true);
