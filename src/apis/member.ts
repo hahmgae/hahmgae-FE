@@ -12,9 +12,16 @@ export type MyPage = {
     dog: Dog | null;
 };
 
+export type WalkStats = {
+    totalWalks: number;
+    totalDistanceM: number;
+    totalDurationS: number;
+};
+
 export const memberApi = {
     me: () => request<MyPage>('GET', '/api/v1/members/me'),
 
+    walkStats: () => request<WalkStats>('GET', '/api/v1/members/me/walk-stats'),
     updateDog: (payload: { name: string; size: DogSize }) =>
         request<Dog>('PATCH', '/api/v1/members/me/dog', payload),
 };

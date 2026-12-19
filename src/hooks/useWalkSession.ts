@@ -83,6 +83,61 @@ export default function useWalkSession(options: StartOptions) {
         setBusy(true);
 
         try {
+            const active = await walkApi.active();
+
+            if (active) {
+                const requestedMode = WALK_MODES[options.mode];
+
+                if (active.mode !== requestedMode) {
+                    const modeName =
+                        active.mode === 'GENERAL'
+                            ? '일반지도'
+                            : active.mode === 'DOG_MAP'
+                              ? '멍지도'
+                              : '코스 따라가기';
+
+                    throw new Error(
+                        `${modeName}에서 종료하지 않은 산책이 있습니다. 해당 산책을 먼저 이어가거나 종료해 주세요.`,
+                    );
+                }
+
+                if (
+                    options.mode !== 'normal' &&
+                    (active.followedCourseId ?? null) !== (options.followedCourseId ?? null)
+                ) {
+                    throw new Error(
+                        '다른 코스에서 진행 중인 산책이 있습니다. 기존 코스를 먼저 확인해 주세요.',
+                    );
+                }
+
+                if (
+                    active.status === 'COMPLETED' ||
+                    !Number.isInteger(active.nextSeq) ||
+                    active.nextSeq < 0 ||
+                    !Number.isInteger(active.segmentNo) ||
+                    active.segmentNo < 1
+                ) {
+                    throw new Error('진행 중인 산책 응답을 확인해 주세요.');
+                }
+
+                pending.current = null;
+                uploadPromise.current = null;
+
+                nextSeq.current = active.nextSeq;
+
+                lastRecordedAt.current = active.points.reduce((latest, point) => {
+                    const timestamp = Date.parse(point.recordedAt);
+                    return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+                }, 0);
+
+                walkRef.current = active;
+                setPoints(active.points);
+                setWalk(active);
+
+                onNotice('종료하지 않은 산책을 불러왔습니다.');
+                return;
+            }
+
             const position = await currentPosition();
 
             const me = await walkApi.me();

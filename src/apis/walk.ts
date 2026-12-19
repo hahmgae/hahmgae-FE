@@ -39,6 +39,16 @@ export type WalkData = WalkState & {
     progress?: WalkProgress | null;
 };
 
+export type ActiveWalk = Omit<WalkData, 'points'> & {
+    dogId: number;
+    nextSeq: number;
+    mode: 'GENERAL' | 'DOG_MAP' | 'COURSE_GUIDED';
+    followedCourseId: string | null;
+    points: (RoutePoint & {
+        recordedAt: string;
+    })[];
+};
+
 export type Course = {
     courseId: string;
     name: string;
@@ -154,8 +164,21 @@ export const walkApi = {
             } | null;
         }>('GET', '/api/v1/members/me'),
 
-    types: () => request<{ items: WalkType[] }>('GET', '/api/v1/walk-types'),
+    active: async (): Promise<ActiveWalk | null> => {
+        if (!import.meta.env.VITE_API_BASE_URL?.trim()) {
+            throw new Error('API 서버 주소가 설정되지 않았습니다.');
+        }
 
+        const { data: response } = await api.get<Envelope<ActiveWalk>>('/api/v1/walks/active');
+
+        if (!response.success) {
+            throw new Error(response.message || '진행 중인 산책을 조회하지 못했습니다.');
+        }
+
+        return response.data;
+    },
+
+    types: () => request<{ items: WalkType[] }>('GET', '/api/v1/walk-types'),
     recommend: (typeId: string, excludeCourseId: string) =>
         request<{
             walkTypeId: string;

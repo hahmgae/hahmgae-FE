@@ -12,8 +12,8 @@ import useToast from '@/hooks/useToast';
 import { ChevronIcon } from '@/pages/popular/CourseIcons';
 import { DOG_SIZE_OPTIONS } from '@/utils/dog';
 import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
-import radioDefault from '../../../assets/image/login_signup/로그인_circle default.svg';
-import radioSelected from '../../../assets/image/login_signup/로그인_circle_varient.svg';
+import radioDefault from '../../../assets/image/login_signup/radio-default.svg';
+import radioSelected from '../../../assets/image/login_signup/radio-selected.svg';
 
 type DogEditFormProps = {
     dog: Dog;
