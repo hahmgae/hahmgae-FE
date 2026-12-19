@@ -15,7 +15,7 @@ import useWalkTypes from '@/hooks/useWalkTypes';
 import NaverMap from '@/pages/map/NaverMap';
 import WalkFlow from '@/pages/map/WalkFlow';
 import backIcon from '../../../assets/image/common/뒤로가기.svg';
-import profileImage from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
+import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
 import { NavigationIcon, WalkerIcon } from './CourseIcons';
 import CourseRating from './CourseRating';
 import CourseStats from './CourseStats';

@@ -4,7 +4,7 @@ import LikeButton from '@/components/common/LikeButton';
 import useCourseImage from '@/hooks/useCourseImage';
 import type { WalkTypeInfo } from '@/hooks/useWalkTypes';
 import { formatKilometers, formatMinutes } from '@/utils/format';
-import profileImage from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
+import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
 import { ClockIcon, RouteIcon } from './CourseIcons';
 import WalkTypeTag from './WalkTypeTag';
 

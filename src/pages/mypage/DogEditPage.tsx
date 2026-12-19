@@ -11,7 +11,7 @@ import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
 import { ChevronIcon } from '@/pages/popular/CourseIcons';
 import { DOG_SIZE_OPTIONS } from '@/utils/dog';
-import profileImage from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
+import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
 import radioDefault from '../../../assets/image/login_signup/로그인_circle default.svg';
 import radioSelected from '../../../assets/image/login_signup/로그인_circle_varient.svg';
 

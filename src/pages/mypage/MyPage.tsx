@@ -9,8 +9,7 @@ import useLikedCourses from '@/hooks/useLikedCourses';
 import useToast from '@/hooks/useToast';
 import { ChevronIcon, RouteIcon } from '@/pages/popular/CourseIcons';
 import { getDogSizeLabel } from '@/utils/dog';
-import profileImage from '../../../assets/image/login_signup/로그인_기본 프로필.svg';
-
+import profileImage from '../../../assets/image/login_signup/default-dog-profile.svg';
 const WALK_STATS = [
     { label: '총 산책', unit: '회' },
     { label: '총 거리', unit: 'km' },
