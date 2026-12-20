@@ -25,7 +25,6 @@ const apiBaseURL = import.meta.env.VITE_API_BASE_URL;
 export const api = axios.create({
     baseURL: apiBaseURL,
     timeout: 10000,
-    headers: { 'ngrok-skip-browser-warning': 'true' },
 });
 
 api.interceptors.request.use((config) => {
