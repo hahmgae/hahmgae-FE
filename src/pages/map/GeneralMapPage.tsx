@@ -4,6 +4,7 @@ import BottomNavigation from '@/components/common/BottomNavigation';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
 import ActiveWalkModal from './ActiveWalkModal';
+import NaverMap from './NaverMap';
 import MapTypeToggle from './MapTypeToggle';
 import WalkFlow from './WalkFlow';
 
@@ -29,12 +30,18 @@ export default function GeneralMapPage() {
         <div className="relative isolate flex min-h-0 min-w-0 flex-1 overflow-hidden">
             <main className="content">
                 <section
-                    className="relative h-full min-h-[640px] overflow-hidden bg-(--gray-100)"
+                    className="relative isolate h-full min-h-[640px] overflow-hidden bg-(--gray-100)"
                     aria-label="일반지도"
                 >
+                    <NaverMap
+                        className="absolute inset-0 isolate z-0 overflow-hidden"
+                        locate
+                        onError={showToast}
+                    />
+
                     <MapTypeToggle mode="normal" />
 
-                    <div className="absolute right-5 bottom-[133px] left-5">
+                    <div className="absolute right-5 bottom-[133px] left-5 z-10">
                         <Button
                             loading={session.busy}
                             onClick={() => {
