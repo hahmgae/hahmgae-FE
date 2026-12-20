@@ -8,6 +8,7 @@ import Button from '@/components/common/Button';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
 import useWalkSession from '@/hooks/useWalkSession';
+import ActiveWalkModal from './ActiveWalkModal';
 import NaverMap from './NaverMap';
 import MapTypeToggle from './MapTypeToggle';
 import WalkFlow from './WalkFlow';
@@ -97,7 +98,12 @@ export default function DogMapPage() {
             <>
                 <WalkFlow
                     mode="dog"
-                    courseId={course?.courseId}
+                    courseId={
+                        course?.courseId ??
+                        (session.walk.followedCourseId != null
+                            ? String(session.walk.followedCourseId)
+                            : undefined)
+                    }
                     session={session}
                     onHome={() => navigate('/map')}
                 />
@@ -326,6 +332,8 @@ export default function DogMapPage() {
                     )}
                 </section>
             </main>
+
+            <ActiveWalkModal session={session} />
 
             {toastView}
         </div>

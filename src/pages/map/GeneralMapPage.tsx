@@ -3,6 +3,7 @@ import Button from '@/components/common/Button';
 import BottomNavigation from '@/components/common/BottomNavigation';
 import Toast from '@/components/common/Toast';
 import useToast from '@/hooks/useToast';
+import ActiveWalkModal from './ActiveWalkModal';
 import MapTypeToggle from './MapTypeToggle';
 import WalkFlow from './WalkFlow';
 
@@ -48,6 +49,8 @@ export default function GeneralMapPage() {
                     <BottomNavigation />
                 </section>
             </main>
+
+            <ActiveWalkModal session={session} />
 
             <Toast message={toast?.message ?? null} messageId={toast?.id} />
         </div>

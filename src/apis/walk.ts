@@ -30,8 +30,11 @@ export type WalkProgress = {
     progressPercent: number;
 };
 
+export type WalkMode = 'GENERAL' | 'DOG_MAP' | 'COURSE_GUIDED';
+
 export type WalkData = WalkState & {
     dogName: string;
+    followedCourseId?: number | null;
     distanceM: number;
     startedAt?: string;
     avgSpeedMps?: number;
@@ -42,8 +45,8 @@ export type WalkData = WalkState & {
 export type ActiveWalk = Omit<WalkData, 'points'> & {
     dogId: number;
     nextSeq: number;
-    mode: 'GENERAL' | 'DOG_MAP' | 'COURSE_GUIDED';
-    followedCourseId: string | null;
+    mode: WalkMode;
+    followedCourseId: number | null;
     points: (RoutePoint & {
         recordedAt: string;
     })[];
@@ -197,7 +200,7 @@ export const walkApi = {
 
     start: async (payload: {
         dogId: string;
-        mode: 'GENERAL' | 'DOG_MAP' | 'COURSE_GUIDED';
+        mode: WalkMode;
         walkTypeId?: string;
         followedCourseId?: string;
         position?: { latitude: number; longitude: number };

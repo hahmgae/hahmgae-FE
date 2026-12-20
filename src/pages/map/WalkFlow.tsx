@@ -28,7 +28,7 @@ export default function WalkFlow({
     completeView,
     onHome,
 }: Props) {
-    const { walk, points, busy, action, save, onNotice } = session;
+    const { walk, points, busy, action, save, quit, onNotice } = session;
 
     const [clock, setClock] = useState<{
         snapshot: typeof walk;
@@ -144,21 +144,28 @@ export default function WalkFlow({
             <ConfirmModal
                 isOpen={dialogOpen}
                 title={
-                    hasNoDistance
-                        ? '아직 이동 거리가 없어 발자국을 저장할 수 없어요.\n조금 더 걸어 볼까요?'
-                        : endTitle
+                    hasNoDistance ? (
+                        <>
+                            <span>{'아직 이동 거리가 없어\n발자국을 저장할 수 없어요.'}</span>
+                            <span>조금 더 걸어 볼까요?</span>
+                        </>
+                    ) : (
+                        endTitle
+                    )
                 }
+                titleClassName={hasNoDistance ? 'flex flex-col gap-4' : ''}
                 isBusy={busy}
                 onCancel={() => {
                     void action('end-cancel');
                 }}
-                onConfirm={
-                    hasNoDistance
-                        ? undefined
-                        : () => {
-                              void action('complete');
-                          }
-                }
+                onConfirm={() => {
+                    if (hasNoDistance) {
+                        void quit();
+                        return;
+                    }
+
+                    void action('complete');
+                }}
             />
         </div>
     );

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { hasValidAuth } from '@/apis/axios';
 import { currentPosition, walkApi, walkError } from '@/apis/walk';
-import type { GpsPoint, RoutePoint, WalkData } from '@/apis/walk';
+import type { ActiveWalk, GpsPoint, RoutePoint, WalkData } from '@/apis/walk';
 
 type StartOptions = {
     mode: 'normal' | 'dog' | 'course';
@@ -19,12 +19,25 @@ const WALK_MODES = {
     course: 'COURSE_GUIDED',
 } as const;
 
+function walkPath(active: ActiveWalk) {
+    if (active.mode === 'GENERAL') return '/map';
+    if (active.mode === 'DOG_MAP') return '/dog-map';
+
+    return `/popular/${encodeURIComponent(String(active.followedCourseId ?? ''))}`;
+}
+
 export default function useWalkSession(options: StartOptions) {
     const navigate = useNavigate();
+    const location = useLocation();
     const [walk, setWalk] = useState<WalkData | null>(null);
     const [points, setPoints] = useState<RoutePoint[]>([]);
     const [busy, setBusy] = useState(false);
-    const { onNotice } = options;
+    const [checking, setChecking] = useState(() => hasValidAuth());
+    const [conflict, setConflict] = useState<ActiveWalk | null>(null);
+    const { onNotice, mode } = options;
+
+    const courseKey = mode === 'course' ? String(options.followedCourseId ?? '') : '';
+    const endRequested = (location.state as { endWalk?: boolean } | null)?.endWalk === true;
 
     const walkRef = useRef<WalkData | null>(null);
     const locked = useRef(false);
@@ -71,6 +84,87 @@ export default function useWalkSession(options: StartOptions) {
         return tracked;
     }, [updateWalk]);
 
+    const isSameWalk = useCallback(
+        (active: ActiveWalk) =>
+            active.mode === WALK_MODES[mode] &&
+            (mode !== 'course' || String(active.followedCourseId ?? '') === courseKey),
+        [mode, courseKey],
+    );
+
+    const restore = useCallback((active: ActiveWalk) => {
+        if (
+            active.status === 'COMPLETED' ||
+            !Number.isInteger(active.nextSeq) ||
+            active.nextSeq < 0 ||
+            !Number.isInteger(active.segmentNo) ||
+            active.segmentNo < 1
+        ) {
+            throw new Error('진행 중인 산책 응답을 확인해 주세요.');
+        }
+
+        pending.current = null;
+        uploadPromise.current = null;
+        nextSeq.current = active.nextSeq;
+
+        lastRecordedAt.current = active.points.reduce((latest, point) => {
+            const timestamp = Date.parse(point.recordedAt);
+            return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+        }, 0);
+
+        walkRef.current = active;
+        setPoints(active.points);
+        setWalk(active);
+    }, []);
+
+    useEffect(() => {
+        if (walkRef.current || !hasValidAuth()) return;
+
+        let disposed = false;
+        locked.current = true;
+
+        async function check() {
+            try {
+                const active = await walkApi.active();
+
+                if (disposed || !active) return;
+
+                if (!isSameWalk(active)) {
+                    setConflict(active);
+                    return;
+                }
+
+                restore(active);
+
+                if (endRequested) {
+                    if (active.status === 'RUNNING' || active.status === 'PAUSED') {
+                        const response = await walkApi.action(active.walkId, 'end-confirm');
+
+                        if (disposed) return;
+
+                        updateWalk(response);
+                    }
+
+                    navigate(location.pathname, { replace: true, state: null });
+                } else {
+                    onNotice('종료하지 않은 산책을 불러왔습니다.');
+                }
+            } catch (cause) {
+                if (!disposed) onNotice(walkError(cause));
+            } finally {
+                if (!disposed) {
+                    locked.current = false;
+                    setChecking(false);
+                }
+            }
+        }
+
+        void check();
+
+        return () => {
+            disposed = true;
+        };
+    }, [isSameWalk, restore, updateWalk, onNotice, endRequested, navigate, location.pathname]);
+
     async function start() {
         if (locked.current || walkRef.current) return;
 
@@ -86,55 +180,13 @@ export default function useWalkSession(options: StartOptions) {
             const active = await walkApi.active();
 
             if (active) {
-                const requestedMode = WALK_MODES[options.mode];
-
-                if (active.mode !== requestedMode) {
-                    const modeName =
-                        active.mode === 'GENERAL'
-                            ? '일반지도'
-                            : active.mode === 'DOG_MAP'
-                              ? '멍지도'
-                              : '코스 따라가기';
-
-                    throw new Error(
-                        `${modeName}에서 종료하지 않은 산책이 있습니다. 해당 산책을 먼저 이어가거나 종료해 주세요.`,
-                    );
+                if (isSameWalk(active)) {
+                    restore(active);
+                    onNotice('종료하지 않은 산책을 불러왔습니다.');
+                } else {
+                    setConflict(active);
                 }
 
-                if (
-                    options.mode !== 'normal' &&
-                    (active.followedCourseId ?? null) !== (options.followedCourseId ?? null)
-                ) {
-                    throw new Error(
-                        '다른 코스에서 진행 중인 산책이 있습니다. 기존 코스를 먼저 확인해 주세요.',
-                    );
-                }
-
-                if (
-                    active.status === 'COMPLETED' ||
-                    !Number.isInteger(active.nextSeq) ||
-                    active.nextSeq < 0 ||
-                    !Number.isInteger(active.segmentNo) ||
-                    active.segmentNo < 1
-                ) {
-                    throw new Error('진행 중인 산책 응답을 확인해 주세요.');
-                }
-
-                pending.current = null;
-                uploadPromise.current = null;
-
-                nextSeq.current = active.nextSeq;
-
-                lastRecordedAt.current = active.points.reduce((latest, point) => {
-                    const timestamp = Date.parse(point.recordedAt);
-                    return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
-                }, 0);
-
-                walkRef.current = active;
-                setPoints(active.points);
-                setWalk(active);
-
-                onNotice('종료하지 않은 산책을 불러왔습니다.');
                 return;
             }
 
@@ -349,6 +401,33 @@ export default function useWalkSession(options: StartOptions) {
         };
     }, [walk]);
 
+    async function quit() {
+        const active = walkRef.current;
+
+        if (!active || locked.current) return;
+
+        locked.current = true;
+        setBusy(true);
+
+        try {
+            await flush();
+            await walkApi.action(active.walkId, 'complete');
+
+            walkRef.current = null;
+            pending.current = null;
+            nextSeq.current = 0;
+            lastRecordedAt.current = 0;
+            setWalk(null);
+            setPoints([]);
+            navigate('/map');
+        } catch (cause) {
+            onNotice(walkError(cause));
+        } finally {
+            locked.current = false;
+            setBusy(false);
+        }
+    }
+
     function reset() {
         if (walkRef.current?.status !== 'COMPLETED') return;
 
@@ -360,14 +439,27 @@ export default function useWalkSession(options: StartOptions) {
         setPoints([]);
     }
 
+    function openConflict(endWalk: boolean) {
+        if (!conflict) return;
+
+        const path = walkPath(conflict);
+
+        setConflict(null);
+        navigate(path, { state: endWalk ? { endWalk: true } : null });
+    }
+
     return {
         reset,
         onNotice,
         walk,
         points,
-        busy,
+        busy: busy || checking,
+        conflict,
+        resumeConflict: () => openConflict(false),
+        endConflict: () => openConflict(true),
         start,
         action,
         save,
+        quit,
     };
 }

@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 type ConfirmModalProps = {
     isOpen: boolean;
-    title: string;
+    title: ReactNode;
+    titleClassName?: string;
     cancelLabel?: string;
     confirmLabel?: string;
     isBusy?: boolean;
@@ -17,6 +18,7 @@ const ACTION_BUTTON_CLASS =
 export default function ConfirmModal({
     isOpen,
     title,
+    titleClassName = '',
     cancelLabel = '계속하기',
     confirmLabel = '그만하기',
     isBusy = false,
@@ -84,7 +86,7 @@ export default function ConfirmModal({
             >
                 <h2
                     id={titleId}
-                    className="m-0 mb-4 text-center text-lg leading-[21px] font-medium break-keep whitespace-pre-line"
+                    className={`m-0 mb-4 text-center text-lg leading-[21px] font-medium break-keep whitespace-pre-line ${titleClassName}`}
                 >
                     {title}
                 </h2>
