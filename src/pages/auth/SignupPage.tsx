@@ -126,7 +126,7 @@ export default function SignupPage() {
                 dogSize,
             });
 
-            navigate('/', { replace: true });
+            navigate('/map', { replace: true });
         } catch (error) {
             // 중복 아이디라면 계정 단계에서 바로 수정할 수 있게 합니다.
             showToast(getAuthErrorMessage(error, 'signup'));

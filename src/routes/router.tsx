@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import MainLayout from '@/components/layout/MainLayout';
 import GeneralMapPage from '@/pages/map/GeneralMapPage';
 import DogMapPage from '@/pages/map/DogMapPage';
@@ -12,7 +12,7 @@ import DogEditPage from '@/pages/mypage/DogEditPage';
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: <GeneralMapPage />,
+        element: <Navigate to="/login" replace />,
     },
     {
         path: '/map',

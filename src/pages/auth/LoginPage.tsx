@@ -43,7 +43,7 @@ export default function LoginPage() {
 
         try {
             await login(userId.trim(), password);
-            navigate('/', { replace: true });
+            navigate('/map', { replace: true });
         } catch (error) {
             showToast(getAuthErrorMessage(error, 'login'));
         } finally {

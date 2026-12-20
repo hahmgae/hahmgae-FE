@@ -139,11 +139,8 @@ export default function DogMapPage() {
                                 aria-hidden="true"
                             />
 
-                            <h1 className="relative mx-[18px] my-0 text-[clamp(20px,5.97vw,24px)] leading-[29px] font-medium text-(--text-primary)">
-                                오늘은 어떤 산책을 해볼까요?
-                            </h1>
-
-                            <div className="relative mt-4 flex snap-x snap-proximity [scrollbar-width:none] gap-[18px] overflow-x-auto px-5 pt-[18px] pb-3 [&::-webkit-scrollbar]:hidden">
+                            <div className="relative mt-[45px] flex snap-x snap-proximity [scrollbar-width:none] gap-[18px] overflow-x-auto px-5 pt-[18px] pb-3 [&::-webkit-scrollbar]:hidden">
+                                {' '}
                                 {dogCourses.map((fallback, index) => {
                                     const code = ['SNIFF', 'EASY', 'COMFORT', 'FOOTPRINT'][index];
 
