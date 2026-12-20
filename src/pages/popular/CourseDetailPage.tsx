@@ -12,6 +12,7 @@ import useCourseLike from '@/hooks/useCourseLike';
 import useToast from '@/hooks/useToast';
 import useWalkSession from '@/hooks/useWalkSession';
 import useWalkTypes from '@/hooks/useWalkTypes';
+import ActiveWalkModal from '@/pages/map/ActiveWalkModal';
 import NaverMap from '@/pages/map/NaverMap';
 import WalkFlow from '@/pages/map/WalkFlow';
 import backIcon from '../../../assets/image/common/뒤로가기.svg';
@@ -314,6 +315,8 @@ export default function CourseDetailPage() {
                     {renderSheet()}
                 </section>
             </main>
+
+            <ActiveWalkModal session={session} />
 
             {toastView}
         </div>
